@@ -58,6 +58,10 @@
     var w = String(n || '').replace(/\b(bin|binti|bt|b\.|a\/l|a\/p)\b.*$/i, '').trim().split(/\s+/).filter(Boolean);
     return ((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase();
   }
+  /** v1.2.2: saiz fon ikut panjang nama penuh. t = [[panjangMaks, px], ...] */
+  function saizNama(n, t) { var l = String(n || '').trim().length; for (var i = 0; i < t.length; i++) if (l <= t[i][0]) return t[i][1]; return t[t.length - 1][1]; }
+  function gayaNama(n, t) { return ' style="font-size:' + saizNama(n, t) + 'px"'; }
+  var SZ_HELLO = [[16, 22], [22, 20], [30, 18], [40, 16], [999, 14.5]], SZ_WHO = [[22, 14.5], [32, 13.5], [999, 12.5]], SZ_PROF = [[22, 18], [32, 16.5], [42, 15], [999, 14]];
   function namaPendek(n) { return String(n || '').replace(/\s+(bin|binti|bt|b\.|a\/l|a\/p)\s.*$/i, '').trim() || n; }
   function hm(t) { if (!t) return '--:--'; var m = String(t).match(/(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : String(t).slice(0, 5); } // v1.2.1: '9:01:05' → 09:01
   function toMin(t) { var a = String(t || '').split(':'); return a.length < 2 ? NaN : (+a[0]) * 60 + (+a[1]); }
@@ -73,6 +77,13 @@
     return { y: +o.year, m: +o.month, d: +o.day, H: o.hour, M: o.minute, S: o.second, wd: wd, ds: o.year + '-' + o.month + '-' + o.day };
   }
   function salam() { var h = +parts(kini()).H; return h < 12 ? 'Selamat pagi' : h < 14 ? 'Selamat tengah hari' : h < 19 ? 'Selamat petang' : 'Selamat malam'; }
+  /** v1.2.3: ucapan salam ikut tetapan PWA_SALAM (ARAB / RUMI) */
+  var SALAM_AR = '\u0627\u064e\u0644\u0633\u0651\u064e\u0644\u064e\u0627\u0645\u064f \u0639\u064e\u0644\u064e\u064a\u0652\u0643\u064f\u0645\u0652 \u0648\u064e\u0631\u064e\u062d\u0652\u0645\u064e\u0629\u064f \u0627\u0644\u0644\u0647\u0650 \u0648\u064e\u0628\u064e\u0631\u064e\u0643\u064e\u0627\u062a\u064f\u0647\u064f';
+  function salamHtml() {
+    return String(tetapan('PWA_SALAM', 'ARAB')).toUpperCase() === 'RUMI'
+      ? '<small class="salam">Assalamualaikum warahmatullahi wabarakatuh</small>'
+      : '<small class="salam ar" dir="rtl" lang="ar">' + SALAM_AR + '</small>';
+  }
   function tarikhPanjang(p) { return HARI[p.wd] + ', ' + p.d + ' ' + BULAN[p.m - 1] + ' ' + p.y; }
 
   /* ---------------- Tarikh Hijrah (Umm al-Qura, boleh dilaras ±hari dalam config.js) ---------------- */
@@ -299,7 +310,7 @@
     var diingat = ls.get(K.MYKAD) === S.mykad;
     kulitLogin(
       '<h2>' + (diingat && nama ? 'Selamat kembali' : 'Masukkan PIN') + '</h2><p class="lead">PIN 6 digit Portal SSO anda.</p>' + notaPintu() +
-      '<div class="who"><div class="av">' + (nama ? esc(inisial(nama)) : ic('user')) + '</div><div><b>' + esc(nama ? namaPendek(nama) : 'No. MyKad') + '</b><span>' + esc(topeng(S.mykad)) + '</span></div>' +
+      '<div class="who"><div class="av">' + (nama ? esc(inisial(nama)) : ic('user')) + '</div><div><b' + (nama ? gayaNama(nama, SZ_WHO) : '') + '>' + esc(nama || 'No. MyKad') + '</b><span>' + esc(topeng(S.mykad)) + '</span></div>' +
       '<button id="tukar">Tukar</button></div>' +
       '<div class="dots" id="dots" aria-label="PIN">' + '<i></i><i></i><i></i><i></i><i></i><i></i></div>' +
       '<div class="msg ' + (mesej ? 'err' : '') + '" id="msg">' + esc(mesej || '') + '</div>' +
@@ -455,7 +466,7 @@
     }
 
     $('#pg').innerHTML = kepala(
-      '<div class="hello"><small>' + salam() + ',</small><h2>' + esc(namaPendek(u.name)) + '</h2></div>' +
+      '<div class="hello">' + salamHtml() + '<h2' + gayaNama(u.name, SZ_HELLO) + '>' + esc(u.name) + '</h2></div>' +
       '<div class="clock"><div class="tm" id="jam">' + jamHtml(p) + '</div><div class="dt" id="tkh">' + tarikhHtml(p) + '</div></div>'
     ) +
       '<div class="pg-body">' +
@@ -912,7 +923,7 @@
     var ingat = !!ls.get(K.MYKAD);
     var dv = S.dev || {};
     $('#pg').innerHTML = kepala('<h1 class="pg">Profil</h1><div class="pgsub">Akaun & tetapan aplikasi</div>', 'slim') +
-      '<div class="pg-body"><div class="card prof"><div class="av">' + esc(inisial(u.name)) + '</div><h3>' + esc(u.name) + '</h3><p>' + esc(u.position || '') + '</p><span class="role">' + esc(labelPeranan(u)) + '</span></div>' +
+      '<div class="pg-body"><div class="card prof"><div class="av">' + esc(inisial(u.name)) + '</div><h3' + gayaNama(u.name, SZ_PROF) + '>' + esc(u.name) + '</h3><p>' + esc(u.position || '') + '</p><span class="role">' + esc(labelPeranan(u)) + '</span></div>' +
       '<div class="sec">Maklumat</div><div class="rows">' +
       baris('card', 'No. MyKad', u.mykad || topeng(ls.get(K.MYKAD)) || '—') +
       baris('phone', 'Peranti ini', [dv.device, dv.os].filter(Boolean).join(' · ') || '—') +
@@ -1151,7 +1162,7 @@
           var lukisStaf = function () {
             var q = ($('#fCari', sh).value || '').toLowerCase();
             $('#fPick', sh).innerHTML = staf.filter(function (u) { return !q || u.name.toLowerCase().indexOf(q) !== -1; }).map(function (u) {
-              return '<label class="pk"><input type="checkbox" value="' + esc(u.userId) + '"' + (pilih[u.userId] ? ' checked' : '') + '><span>' + esc(namaPendek(u.name)) + '</span><em>' + esc(labelPeranan(u)) + '</em></label>';
+              return '<label class="pk"><input type="checkbox" value="' + esc(u.userId) + '"' + (pilih[u.userId] ? ' checked' : '') + '><span>' + esc(u.name) + '</span><em>' + esc(labelPeranan(u)) + '</em></label>';
             }).join('') || '<div class="none">Tiada padanan.</div>';
           };
           seg('#fUntuk', function (v) {
@@ -1238,6 +1249,7 @@
       '<div class="sec">Suis ciri</div><div class="rows">' + SUIS.map(function (x) { return '<div class="row col"><div class="rhd"><span class="tx"><b>' + x[1] + '</b><span>' + x[2] + '</span></span></div>' + segH(x[0], x[3], x[4]) + '</div>'; }).join('') + '</div>' +
       '<div class="sec">Paparan & ucapan</div><div class="rows">' +
       TEKS.map(function (x) { return '<div class="row col"><label class="tx" for="t_' + x[0] + '"><b>' + x[1] + '</b></label><input class="inp sm" id="t_' + x[0] + '" data-k="' + x[0] + '" value="' + esc(tetapan(x[0], x[2])) + '" maxlength="80"></div>'; }).join('') +
+      '<div class="row col"><div class="rhd"><span class="tx"><b>Ucapan salam di skrin Utama</b><span>Juga dalam web app</span></span></div>' + segH('PWA_SALAM', [['ARAB', 'Tulisan Arab'], ['RUMI', 'Rumi']], 'ARAB') + '</div>' +
       '<label class="row"><span class="tx"><b>Papar ucapan bila lewat</b><span>Jika Tidak, skrin lewat tanpa ucapan</span></span>' + swH('PWA_UCAPAN_LEWAT', 'TIDAK') + '</label>' +
       '<label class="row"><span class="tx"><b>Papar tarikh Hijrah</b><span>Panel jam, skrin berjaya & kalendar</span></span>' + swH('PWA_HIJRAH', 'YA') + '</label>' +
       '</div><div class="sec">Tarikh Hijrah</div><div class="rows">' + barisHijrah(segH) +
@@ -1255,6 +1267,7 @@
       [].forEach.call(document.querySelectorAll('#pg .seg[data-k]'), function (sg) { var on = sg.querySelector('.on'); if (on) map[sg.getAttribute('data-k')] = on.getAttribute('data-v'); });
       [].forEach.call(document.querySelectorAll('#pg input.inp[data-k], #pg textarea[data-k]'), function (i) { map[i.getAttribute('data-k')] = i.value.trim(); });
       [].forEach.call(document.querySelectorAll('#pg .sw input[data-k]'), function (i) { map[i.getAttribute('data-k')] = i.checked ? 'YA' : 'TIDAK'; });
+      Object.keys(map).forEach(function (k) { if (!S.set || !(k in S.set)) delete map[k]; });   // v1.2.3: hanya tetapan yang wujud di pelayan
       btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Menyimpan…';
       api('updateSettings', map).then(function (r) {
         btn.disabled = false;

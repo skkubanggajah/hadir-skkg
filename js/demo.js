@@ -42,7 +42,7 @@
     PWA_PENGUMUMAN: 'Majlis persaraan & makan malam: semua guru hadir 8.00 malam di Dewan.',
     CIRI_KEBERADAAN_GURU: 'MATI', CIRI_RELIEF: 'UJIAN', CIRI_WHATSAPP: 'UJIAN', IKAT_PERANTI: 'MATI',
     // tarikh Hijrah: jadual contoh ikut bentuk JAKIM (1 Jamadilakhir 1448 = 11 Nov 2026, disahkan e-Solat)
-    HIJRAH_SUMBER: 'JAKIM', HIJRAH_ZON: 'KDH01',
+    PWA_SALAM: 'ARAB', HIJRAH_SUMBER: 'JAKIM', HIJRAH_ZON: 'KDH01',
     HIJRAH_JADUAL: JSON.stringify({ sumber: 'JAKIM', zon: 'KDH01', dari: '2026-10-24', hingga: '2027-04-25', mula: [['2026-10-12', '1448-05'], ['2026-11-11', '1448-06'], ['2026-12-10', '1448-07'], ['2027-01-09', '1448-08'], ['2027-02-07', '1448-09'], ['2027-03-09', '1448-10'], ['2027-04-07', '1448-11']] }),
     HIJRAH_SEGERAK: JSON.stringify({ ok: true, jenis: 'AUTOMATIK', masa: '2026-11-28T03:00:12', zon: 'KDH01', hariIni: '18 Jamadilakhir 1448H', bulan: 7 })
   };
