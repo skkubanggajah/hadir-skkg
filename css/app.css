@@ -524,6 +524,62 @@ html[data-theme="dark"] .daydet .dh b small{color:var(--gold-400)}
 .win h2{display:flex;flex-direction:column;align-items:center;gap:6px}
 .win h2 .tq{font:700 26px/1.1 var(--ff-d);letter-spacing:.5px;color:var(--gold-400);text-shadow:0 2px 14px rgba(224,190,90,.35)}
 
+/* ------------------------------ v1.2: keberadaan, tetapan, pembetulan ------------------------------ */
+.lb{display:block;margin:14px 2px 6px;font-size:11.5px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.5px}.lb small{text-transform:none;font-weight:500;color:var(--muted)}
+.inp.sm{height:46px;font:500 15px var(--ff);letter-spacing:0;padding:0 12px;border-radius:12px}
+.inp.ta{height:auto;min-height:64px;padding:10px 12px;line-height:1.45;resize:vertical;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2{display:flex;padding:4px;border-radius:13px;background:var(--line-2)}
+.seg2 button{flex:1;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.chips .cp{height:34px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--ink-2)}
+.chips .cp.on{border-color:var(--gold-500);background:var(--gold-50);color:var(--gold-600)}
+.frm .chips{justify-content:flex-start;margin-top:0}
+.frm{padding-bottom:4px}.frm .btn.block{margin-top:14px}
+.fnote{font-size:12px;color:var(--muted);margin:10px 2px 0;line-height:1.45}
+.spin.sm{width:16px;height:16px;border-width:2px;margin-right:8px;display:inline-block;vertical-align:-3px}
+.pick{max-height:220px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.pk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line-2);font-size:14px;cursor:pointer}
+.pk:last-child{border-bottom:0}.pk input{width:18px;height:18px;accent-color:var(--navy-600)}.pk span{flex:1}.pk em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);background:var(--line-2);padding:2px 8px;border-radius:6px}
+.pickn{font-size:12px;color:var(--muted);margin:6px 2px 0;text-align:right}
+.kebcard{display:flex;gap:12px;margin-top:22px;padding:16px;border-radius:var(--r-lg);color:#fff;background:linear-gradient(135deg,var(--navy-600),var(--navy-800));box-shadow:var(--sh-2)}
+.kebcard.cuti{background:linear-gradient(135deg,#5B3A8C,#3B2363)}
+.kebcard .ic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:rgba(224,190,90,.18);color:var(--gold-400)}
+.kebcard .ic svg{width:24px;height:24px}
+.kebcard small{display:block;color:var(--gold-400);font-weight:700;font-size:10.5px;letter-spacing:.8px}
+.kebcard b{display:block;font:600 16px var(--ff-d);margin:2px 0 4px}.kebcard span{font-size:12.5px;color:rgba(255,255,255,.78);line-height:1.5}
+.ann{display:flex;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r);background:var(--gold-50);border:1px solid var(--gold-200);color:#6B4E00}
+.ann svg{color:var(--gold-600);flex:none;margin-top:2px}.ann b{display:block;font-size:13px}.ann span{font-size:13px;line-height:1.45}
+.trial{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);background:var(--info-bg);color:#1E3A8A;font-size:12.5px;line-height:1.45;margin-bottom:12px}
+.trial svg{flex:none;width:18px;height:18px;margin-top:1px}
+.outnow{display:flex;align-items:center;gap:12px}
+.outnow .ic{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:var(--line-2);color:var(--navy-600)}
+.outnow .ic.warn,.row .ic.warn{background:var(--amber-bg);color:var(--amber)}
+.outnow .tx{flex:1;min-width:0}.outnow b{display:block;font-size:14px}.outnow span{display:block;font-size:12px;color:var(--muted)}
+#kBaru{margin-top:14px}
+.sec-row .cnt{background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:0 8px;letter-spacing:0}
+.sec-row .cnt:empty{display:none}
+.row.col{flex-direction:column;align-items:stretch;gap:10px}
+.row.col .seg{align-self:flex-start}
+.row.col > .tx b{display:block;font-weight:600;font-size:14px}.row.col > .tx span{display:block;font-size:12.5px;color:var(--muted)}
+.rhd{display:flex;gap:12px;align-items:center}
+.krh{display:flex;gap:12px;align-items:flex-start}
+.kra{display:flex;gap:8px;justify-content:flex-end}
+.row.kr .tx span{white-space:normal}
+.backl{display:inline-flex;align-items:center;gap:2px;margin-top:16px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:12.5px;font-weight:600}
+.backl + h1.pg{margin-top:10px}
+.pg-body > .sec:first-child{color:rgba(255,255,255,.75);margin-top:0}
+.backl svg{width:16px;height:16px}
+.savebar{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 8px);margin-top:18px;padding:10px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-2)}
+.savebar .msg{margin:0 0 6px}.savebar .msg:empty{display:none}
+.fixbtn{margin-top:14px;width:100%}
+.fixst{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--muted)}.fixst svg{width:16px;height:16px}
+.nav button{font-size:11px}
+html[data-theme="dark"] .ann{background:rgba(224,190,90,.10);border-color:rgba(224,190,90,.25);color:#F1DFA6}
+html[data-theme="dark"] .trial{color:#C9D8FF}
+html[data-theme="dark"] .chips .cp.on{color:var(--gold-400)}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ann{background:rgba(224,190,90,.10);border-color:rgba(224,190,90,.25);color:#F1DFA6}html:not([data-theme="light"]) .trial{color:#C9D8FF}html:not([data-theme="light"]) .chips .cp.on{color:var(--gold-400)}}
+
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 @media (max-height:700px){.act{width:184px;height:184px}.act .core{width:158px;height:158px}.actwrap{padding-top:22px}.login{padding-top:calc(var(--safe-t) + 20px)}.brand img{width:88px;height:88px}.keypad button{height:52px}}
 
@@ -535,3 +591,12 @@ html[data-theme="dark"] .daydet .dh b small{color:var(--gold-400)}
 .clock .dt b{font-size:clamp(12.5px,3.6vw,14px)}
 .clock .dt span{font-size:clamp(11px,3.2vw,12.5px);white-space:normal}
 .clock .dt em{font-size:clamp(10.5px,3vw,12px);white-space:normal;letter-spacing:0}
+
+/* ------------------------------ v1.2: tarikh Hijrah JAKIM (Tetapan) ------------------------------ */
+.hjst{gap:10px}
+.hjst .tx b{font-size:15px}
+.hjst .btn{align-self:flex-start}
+.hjst .bad{color:#B91C1C;font-weight:600}
+html[data-theme="dark"] .hjst .bad{color:#FCA5A5}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .hjst .bad{color:#FCA5A5}}
+.hjst .tx span{white-space:normal;overflow:visible;text-overflow:clip}
