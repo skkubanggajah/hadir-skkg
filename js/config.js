@@ -1,5 +1,5 @@
 /**
- * config.js — TETAPAN APLIKASI HADIR SKKG (PWA)
+ * config.js — TETAPAN APLIKASI SKKG HADIR (PWA)
  * Ubah HANYA nilai API_URL jika URL web app Sistem Kehadiran berubah.
  * Kosongkan API_URL ('') atau buka dengan ?demo=1 untuk mod demo (data contoh, PIN 123456).
  */
@@ -16,5 +16,5 @@ window.HADIR_CONFIG = {
   // Zon waktu sekolah (jam paparan disegerakkan dengan masa pelayan)
   ZON_WAKTU: 'Asia/Kuala_Lumpur',
 
-  VERSI: '1.1.2'
+  VERSI: '1.1.3'
 };

@@ -1,5 +1,5 @@
 /**
- * app.js — HADIR SKKG (PWA) v1.1.0
+ * app.js — SKKG HADIR (PWA) v1.1.0
  * Aplikasi telefon daftar masuk/keluar staf SK Kubang Gajah.
  * Pelayan: web app Sistem Kehadiran SKKG (Apps Script) melalui Pwa.gs (?aksi=pwa).
  * Semua semakan (token, PIN, peranan, GPS, QR, swafoto) berlaku di pelayan; aplikasi ini
@@ -230,7 +230,7 @@
     hentiJam();
     app.innerHTML =
       '<section class="login">' +
-      '<div class="brand"><img src="icons/crest.png" alt="Logo SK Kubang Gajah"><h1>Hadir SKKG</h1><div class="sub">Sistem Kehadiran Guru</div><div class="sch">Sekolah Kebangsaan Kubang Gajah</div></div>' +
+      '<div class="brand"><img src="icons/crest.png" alt="Logo SK Kubang Gajah"><h1>SKKG Hadir</h1><div class="sub">Sistem Keberadaan Guru &amp; Staff</div><div class="sch">Sekolah Kebangsaan Kubang Gajah</div></div>' +
       '<div class="lcard" id="lcard">' + isi + '</div>' +
       '<div class="lfoot">' + (S.info && S.info.hub ? 'Lupa PIN? <a href="' + esc(S.info.hub) + '" target="_blank" rel="noopener">Tetapkan di Portal SSO</a><br>' : '') +
       'Versi ' + esc(VERSI) + (DEMO ? ' · <b style="color:#E0BE5A">MOD DEMO</b> (PIN 123456)' : '') + '</div>' +
@@ -380,7 +380,7 @@
     var pg = $('#pg'); if (pg) { pg.classList.remove('enter'); void pg.offsetWidth; pg.classList.add('enter'); setTimeout(function () { pg.classList.remove('enter'); }, 600); }
   }
   function kepala(isi, cls) {
-    return '<header class="hd ' + (cls || '') + '"><div class="top"><img src="icons/crest.png" alt=""><div class="t"><b>Hadir SKKG</b><span>SK Kubang Gajah</span></div>' +
+    return '<header class="hd ' + (cls || '') + '"><div class="top"><img src="icons/crest.png" alt=""><div class="t"><b>SKKG Hadir</b><span>SK Kubang Gajah</span></div>' +
       '<div class="net ' + (navigator.onLine ? '' : 'off') + '" id="net"><i></i>' + (navigator.onLine ? 'Dalam talian' : 'Luar talian') + '</div></div>' + isi + '</header>';
   }
 
@@ -888,12 +888,12 @@
       '<label class="row"><span class="ic">' + ic('bell') + '</span><span class="tx"><b>Bunyi kejayaan</b><span>Nada pendek selepas daftar berjaya</span></span><span class="sw"><input type="checkbox" id="swBunyi" ' + (ls.get(K.BUNYI) === '0' ? '' : 'checked') + '><i></i></span></label>' +
       '</div><div class="sec">Tetapan</div><div class="rows">' +
       '<label class="row"><span class="ic">' + ic('key') + '</span><span class="tx"><b>Ingat No. MyKad</b><span>Hanya taip PIN pada kali seterusnya</span></span><span class="sw"><input type="checkbox" id="swIngat" ' + (ingat ? 'checked' : '') + '><i></i></span></label>' +
-      (pasangTersedia() ? '<button class="row" id="rPasang"><span class="ic">' + ic('download') + '</span><span class="tx"><b>Pasang aplikasi</b><span>Tambah Hadir SKKG ke skrin utama</span></span>' + ic('chevR') + '</button>' : '') +
+      (pasangTersedia() ? '<button class="row" id="rPasang"><span class="ic">' + ic('download') + '</span><span class="tx"><b>Pasang aplikasi</b><span>Tambah SKKG Hadir ke skrin utama</span></span>' + ic('chevR') + '</button>' : '') +
       (hub ? '<a class="row" href="' + esc(hub) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="ic">' + ic('key') + '</span><span class="tx"><b>Tukar PIN</b><span>Melalui Portal SSO</span></span>' + ic('ext') + '</a>' : '') +
       (C.API_URL ? '<a class="row" href="' + esc(C.API_URL) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="ic">' + ic('ext') + '</span><span class="tx"><b>Sistem penuh</b><span>Cuti, pergerakan, laporan & pentadbiran</span></span>' + ic('ext') + '</a>' : '') +
       '<button class="row" id="rSegar"><span class="ic">' + ic('refresh') + '</span><span class="tx"><b>Muat semula data</b><span>Ambil status terkini daripada pelayan</span></span>' + ic('chevR') + '</button>' +
       '</div><div class="rows" style="margin-top:14px"><button class="row danger" id="rKeluar"><span class="ic">' + ic('keluar') + '</span><span class="tx"><b>Log keluar</b><span>Tamatkan sesi pada telefon ini</span></span></button></div>' +
-      '<p class="ver">Hadir SKKG v' + esc(VERSI) + (DEMO ? ' · Mod demo' : '') + '<br>ID peranti ' + esc(String(dv.id || '—').slice(4, 12)) + '</p></div>';
+      '<p class="ver">SKKG Hadir v' + esc(VERSI) + (DEMO ? ' · Mod demo' : '') + '<br>ID peranti ' + esc(String(dv.id || '—').slice(4, 12)) + '</p></div>';
     $('#swIngat').onchange = function () {
       if (this.checked && !/^\d{12}$/.test(S.mykad)) { this.checked = false; toast('Log keluar, kemudian log masuk semula dengan pilihan "Ingat No. MyKad".'); return; }
       if (this.checked) { ls.set(K.MYKAD, S.mykad || ''); ls.set(K.NAMA, u.name); toast('No. MyKad akan diingat pada telefon ini.'); }
@@ -968,7 +968,7 @@
   function sepandukPasang() {
     var tutup = Number(ls.get(K.PASANG) || 0);
     if (!pasangTersedia() || Date.now() - tutup < 7 * 86400000) return '';
-    return '<div class="install" id="install"><img src="icons/icon-192.png" alt=""><div><b>Pasang Hadir SKKG</b><span>Buka terus dari skrin utama telefon</span></div><button class="btn gold" id="instBtn">Pasang</button><button class="x" id="instX" aria-label="Tutup">' + ic('x') + '</button></div>';
+    return '<div class="install" id="install"><img src="icons/icon-192.png" alt=""><div><b>Pasang SKKG Hadir</b><span>Buka terus dari skrin utama telefon</span></div><button class="btn gold" id="instBtn">Pasang</button><button class="x" id="instX" aria-label="Tutup">' + ic('x') + '</button></div>';
   }
   function ikatPasang() {
     var b = $('#instBtn'); if (b) b.onclick = pasang;
@@ -990,12 +990,12 @@
     e.preventDefault(); S.installEvt = e;
     if (S.tab === 'utama' && $('#pg') && !$('#install') && S.bundle) lukisUtama();
   });
-  window.addEventListener('appinstalled', function () { S.installEvt = null; var i = $('#install'); if (i) i.remove(); toast('Hadir SKKG telah dipasang pada skrin utama.'); });
+  window.addEventListener('appinstalled', function () { S.installEvt = null; var i = $('#install'); if (i) i.remove(); toast('SKKG Hadir telah dipasang pada skrin utama.'); });
 
   function daftarSW() {
     if (!('serviceWorker' in navigator) || location.protocol === 'file:' || Q.get('nosw') === '1') return;
     navigator.serviceWorker.register('sw.js').then(function (reg) {
-      var tawar = function (w) { toast('Versi baharu Hadir SKKG tersedia.', 'Muat semula', function () { w.postMessage('SKIP_WAITING'); }); };
+      var tawar = function (w) { toast('Versi baharu SKKG Hadir tersedia.', 'Muat semula', function () { w.postMessage('SKIP_WAITING'); }); };
       if (reg.waiting && navigator.serviceWorker.controller) tawar(reg.waiting);
       reg.addEventListener('updatefound', function () {
         var w = reg.installing; if (!w) return;

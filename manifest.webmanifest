@@ -1,6 +1,6 @@
 {
-  "name": "Hadir SKKG — Sistem Kehadiran Guru",
-  "short_name": "Hadir SKKG",
+  "name": "SKKG Hadir — Sistem Keberadaan Guru & Staff",
+  "short_name": "SKKG Hadir",
   "description": "Daftar masuk & keluar staf Sekolah Kebangsaan Kubang Gajah, disahkan lokasi GPS.",
   "id": "./",
   "start_url": "./?sumber=pwa",
