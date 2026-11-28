@@ -29,7 +29,9 @@
     ['u04', 'Fadzlinda binti Fauzi', 'Guru Akademik Biasa'], ['u05', 'Shiqin binti Salleh', 'Guru Akademik Biasa'], ['u06', 'Muhammad Syauqi bin Zainal', 'Guru Akademik Biasa'],
     ['u07', 'Ahmad Safwan bin Saad', 'Guru Akademik Biasa'], ['u08', 'Nuraini binti Omar', 'Guru Akademik Biasa'], ['u09', 'Isliani binti Ismail', 'Guru Akademik Biasa'],
     ['u10', 'Mohd Hafiz bin Rahman', 'Guru Akademik Biasa'], ['u11', 'Mohd Yusree bin Yusof', 'Guru Akademik Biasa'], ['u12', 'Ahmad Fuad bin Hamid', 'Guru Akademik Biasa'],
-    ['u13', 'Siti Hajar binti Ismail', 'Pembantu Pengurusan Murid'], ['u14', 'Rohani binti Mat', 'Penolong Kanan Pentadbiran']
+    ['u13', 'Siti Hajar binti Ismail', 'Pembantu Pengurusan Murid'], ['u14', 'Rohani binti Mat', 'Penolong Kanan Pentadbiran'],
+    ['u15', 'Zarul Hakim bin Zakaria', 'Guru Akademik Biasa'], ['u16', 'Mahfuzah binti Mansor', 'Guru Akademik Biasa'], ['u17', 'Nazri bin Mohd Noor', 'Guru Akademik Biasa'],
+    ['u18', 'Lotfi bin Latif', 'Guru Akademik Biasa'], ['u19', 'Azizah binti Aziz', 'Guru Akademik Biasa'], ['u20', 'Zulkifli bin Jamal', 'Guru Akademik Biasa']
   ].map(function (x) { return { userId: x[0], name: x[1], position: x[2], role: x[0] === 'u14' ? 'PENTADBIR' : 'GURU', status: 'AKTIF' }; });
   function aku() {
     var u = PPM ? STAF[12] : STAF[0];
@@ -47,8 +49,8 @@
     HIJRAH_SEGERAK: JSON.stringify({ ok: true, jenis: 'AUTOMATIK', masa: '2026-11-28T03:00:12', zon: 'KDH01', hariIni: '18 Jamadilakhir 1448H', bulan: 7 }),
     // v1.3 (pelayan v4.7): relief & WhatsApp
     WORKING_DAYS: 'MON,TUE,WED,THU,FRI',
-    JADUAL_LOCENG: JSON.stringify({ LALAI: [['W1', '07:30', '08:00'], ['W2', '08:00', '08:30'], ['W3', '08:30', '09:00'], ['W4', '09:00', '09:30'], ['W5', '09:30', '10:00'], ['REHAT', '10:00', '10:20'], ['W6', '10:20', '10:50'], ['W7', '10:50', '11:20'], ['W8', '11:20', '11:50'], ['W9', '11:50', '12:20'], ['W10', '12:20', '12:50']],
-      FRI: [['W1', '07:30', '08:00'], ['W2', '08:00', '08:30'], ['W3', '08:30', '09:00'], ['W4', '09:00', '09:30'], ['W5', '09:30', '10:00'], ['REHAT', '10:00', '10:20'], ['W6', '10:20', '10:50'], ['W7', '10:50', '11:20'], ['W8', '11:20', '11:50']] }),
+    JADUAL_LOCENG: JSON.stringify({ LALAI: [['W1', '07:40', '08:10'], ['W2', '08:10', '08:40'], ['W3', '08:40', '09:10'], ['W4', '09:10', '09:40'], ['W5', '09:40', '10:10'], ['W6', '10:10', '10:40'], ['W7', '10:40', '11:10'], ['W8', '11:10', '11:40'], ['W9', '11:40', '12:10'], ['W10', '12:10', '12:40'], ['W11', '12:40', '13:10'], ['W12', '13:10', '13:40']] }),
+    RELIEF_SUMBER: 'EDARAN', RELIEF_CADANGAN: 'YA', RELIEF_WA_KELAS: 'TIDAK', REHAT_TAHAP: 'W5,W6',
     RELIEF_TUTUP: '14:00', RELIEF_AUTO: 'YA', RELIEF_JANA: '14:30', RELIEF_EMEL: 'penyelaras.relief@moe-dl.edu.my', RELIEF_MAKLUM_SEGERA: 'YA', RELIEF_NAMA: 'RINGKAS',
     RELIEF_STATUS: ''
   };
@@ -103,7 +105,7 @@
     };
   }
   /* ---------------- v1.3: relief (pratonton; logik sebenar di Relief.gs) ---------------- */
-  var NAMA_UBAH = '{}';
+  var NAMA_UBAH = '{}', PADAN_UBAH = '{}';
   var HARI_BM = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'], KOD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
   var SALAM_AR = 'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ';
   function stafGuru() { return STAF.filter(function (u) { return !/pembantu pengurusan murid|\bppm\b/i.test(u.position); }); }
@@ -117,6 +119,22 @@
       o[u.userId] = t[0].charAt(0) + t[0].slice(1).toLowerCase();
     });
     return o;
+  }
+  var KELAS_D = ['1D', '1Z', '2D', '2Z', '3D', '3Z', '4D', '4Z', '5D', '5Z', '6B', '6D', '6Z'], SUBJ_D = ['BM', 'BI', 'M3', 'SN', 'PI', 'SEJ', 'PJ', 'PSV', 'MZ', 'RBT'];
+  /** Jadual guru rekaan (pratonton sahaja; pelayan sebenar membaca tab JW_SlotGuru Edaran Jadual). */
+  function slotDemo(uid, hari) {
+    var n = +uid.slice(1), out = [];
+    if (uid === 'u13' || hari < 0 || hari > 4) return out;
+    for (var w = 1; w <= 12; w++) {
+      var rehat = (n % 2 ? 5 : 6);
+      if (w !== rehat && (n * 7 + hari * 5 + w * 3) % 10 < 6) out.push({ w: w, kelas: KELAS_D[(n + w + hari) % 13], subjek: SUBJ_D[(n * 3 + w) % 10] });
+    }
+    return out;
+  }
+  function ringkasKelasD(sl) {
+    var o = [];
+    sl.forEach(function (x) { var a = o[o.length - 1]; if (a && a.kelas === x.kelas && a.subjek === x.subjek && a.i2 === x.i - 1) { a.i2 = x.i; a.w2 = x.w; } else o.push({ i2: x.i, w: x.w, w2: x.w, kelas: x.kelas, subjek: x.subjek }); });
+    return o.map(function (x) { return (x.w === x.w2 ? x.w : x.w + '–' + x.w2) + ' ' + x.subjek + ' ' + x.kelas; }).join(', ');
   }
   function binaRelief(ds) {
     var J = JSON.parse(SET.JADUAL_LOCENG), a = ds.split('-'), wd = new Date(Date.UTC(+a[0], +a[1] - 1, +a[2])).getUTCDay();
@@ -134,18 +152,41 @@
       peta[key].staf.push({ userId: k.USER_ID, nama: nama[k.USER_ID], namaPenuh: penuhN[k.USER_ID], status: k.STATUS, baharu: String(k.CREATED_AT || '') > tutupIso, id: k.REQUEST_ID });
     });
     kum.sort(function (x, y) { return x.penuh !== y.penuh ? (x.penuh ? -1 : 1) : (x.mula || '').localeCompare(y.mula || '') || (x.tamat || '').localeCompare(y.tamat || '') || (x.jenis + x.butiran).localeCompare(y.jenis + y.butiran); });
-    var no = 0, grid = [], dg = {};
+    var no = 0, grid = [], dg = {}, cad = [], edr = SET.RELIEF_SUMBER === 'EDARAN';
     kum.forEach(function (g) {
       g.staf.sort(function (p, q) { return p.nama.localeCompare(q.nama); }); g.staf.forEach(function (s) { s.no = ++no; });
       g.menunggu = g.staf.some(function (s) { return s.status === 'MENUNGGU'; }); g.baharu = g.staf.some(function (s) { return s.baharu; });
-      g.staf.forEach(function (s) { var r = dg[s.userId]; if (!r) { r = dg[s.userId] = { userId: s.userId, nama: s.nama, sel: ajar.map(function () { return ''; }) }; grid.push(r); } g.idx.forEach(function (i) { r.sel[i] = (g.kategori === 'CUTI' ? 'C' : 'L') + (s.status === 'MENUNGGU' ? '?' : ''); }); });
+      g.staf.forEach(function (s) {
+        var r = dg[s.userId]; if (!r) { r = dg[s.userId] = { userId: s.userId, nama: s.nama, sel: ajar.map(function () { return ''; }) }; grid.push(r); }
+        var kod = (g.kategori === 'CUTI' ? 'C' : 'L') + (s.status === 'MENUNGGU' ? '?' : '');
+        if (!edr) { g.idx.forEach(function (i) { r.sel[i] = kod; }); return; }
+        s.padan = true;
+        var kena = slotDemo(s.userId, wd - 1).map(function (x) { return { i: x.w - 1, w: 'W' + x.w, kelas: x.kelas, subjek: x.subjek }; }).filter(function (x) { return g.idx.indexOf(x.i) !== -1; });
+        var ada = {}; kena.forEach(function (x) { ada[x.i] = 1; cad.push({ i: x.i, w: x.w, kelas: x.kelas, subjek: x.subjek, userId: s.userId, guru: s.nama, menunggu: s.status === 'MENUNGGU' }); });
+        g.idx.forEach(function (i) { r.sel[i] = ada[i] ? kod : (r.sel[i] || kod + '-'); });
+        s.kelas = ringkasKelasD(kena);
+      });
     });
-    var perlu = ajar.map(function (w, i) { return grid.filter(function (r) { return r.sel[i]; }).length; }), maks = Math.max.apply(null, perlu.concat([0])), im = [];
+    var perlu = ajar.map(function (w, i) { return grid.filter(function (r) { return r.sel[i] && r.sel[i].slice(-1) !== '-'; }).length; }), maks = Math.max.apply(null, perlu.concat([0])), im = [];
+    var cadangan = [];
+    if (edr && SET.RELIEF_CADANGAN === 'YA') {
+      var tiada = {}; rek.forEach(function (k) { var t = tiada[k.USER_ID] = tiada[k.USER_ID] || {}; ajar.forEach(function (w, i) { if (!k.MASA_MULA || (w.m < k.MASA_TAMAT && k.MASA_MULA < w.t)) t[i] = 1; }); });
+      var calon = staf.map(function (u) { var sl = slotDemo(u.userId, wd - 1), sb = {}; sl.forEach(function (x) { sb[x.w - 1] = 1; }); return { userId: u.userId, nama: nama[u.userId], sibuk: sb, beban: sl.length }; });
+      var diberi = {};
+      cadangan = cad.sort(function (x, y) { return x.i - y.i || x.kelas.localeCompare(y.kelas); }).map(function (x) {
+        var c = calon.filter(function (k) { return k.userId !== x.userId && !k.sibuk[x.i] && !(tiada[k.userId] || {})[x.i]; })
+          .sort(function (p, q) { return ((p.beban + (diberi[p.userId] || 0)) - (q.beban + (diberi[q.userId] || 0))) || p.nama.localeCompare(q.nama); }).slice(0, 3);
+        if (c[0]) diberi[c[0].userId] = (diberi[c[0].userId] || 0) + 1;
+        return { i: x.i, w: x.w, m: ajar[x.i].m, t: ajar[x.i].t, kelas: x.kelas, subjek: x.subjek, namaSubjek: x.subjek, guru: x.guru, menunggu: x.menunggu, calon: c.map(function (k) { return { userId: k.userId, nama: k.nama, beban: k.beban }; }) };
+      });
+    }
     perlu.forEach(function (n, i) { if (maks && n === maks) im.push(i); });
     var penuh = grid.filter(function (r) { return kum.some(function (g) { return g.penuh && g.staf.some(function (s) { return s.userId === r.userId; }); }); }).length;
     var d = { tarikh: ds, hari: HARI_BM[wd], tarikhPapar: a[2] + '/' + a[1] + '/' + a[0], hijrah: hijrahDemo(ds), hariBekerja: kerja(ds),
-      tutup: { masa: SET.RELIEF_TUTUP, tarikh: tutupHari, iso: tutupIso, lepas: kiniIso >= tutupIso }, waktu: ajar, kumpulan: kum, grid: grid, perlu: perlu,
-      ringkasan: { jumlah: grid.length, penuh: penuh, ikutMasa: grid.length - penuh, menunggu: rek.filter(function (k) { return k.STATUS === 'MENUNGGU'; }).length, baharu: kum.reduce(function (n, g) { return n + g.staf.filter(function (s) { return s.baharu; }).length; }, 0), puncak: { bil: maks, waktu: lab(im) } },
+      tutup: { masa: SET.RELIEF_TUTUP, tarikh: tutupHari, iso: tutupIso, lepas: kiniIso >= tutupIso }, waktu: ajar, kumpulan: kum, grid: grid, perlu: perlu, cadangan: cadangan,
+      sumber: edr ? { jenis: 'EDARAN', versi: '2026 V22 (contoh)', tidakPadan: [] } : { jenis: 'LOCENG', sebab: '' },
+      rehat: SET.REHAT_TAHAP.split(',').map(function (w, n) { return { tahap: n + 1, w: w, i: +w.replace(/\D/g, '') - 1 }; }),
+      ringkasan: { jumlah: grid.length, penuh: penuh, ikutMasa: grid.length - penuh, menunggu: rek.filter(function (k) { return k.STATUS === 'MENUNGGU'; }).length, baharu: kum.reduce(function (n, g) { return n + g.staf.filter(function (s) { return s.baharu; }).length; }, 0), puncak: { bil: maks, waktu: lab(im) }, kelas: perlu.reduce(function (a, n) { return a + n; }, 0) },
       dijana: kiniIso, whatsapp: SET.CIRI_WHATSAPP, status: SET.RELIEF_STATUS ? JSON.parse(SET.RELIEF_STATUS) : {} };
     d.mesej = mesejDemo(d);
     return d;
@@ -169,7 +210,7 @@
       gs.forEach(function (g) {
         var akt = g.kategori === 'CUTI' ? g.jenis : g.jenis + (g.butiran ? ' · ' + g.butiran : '');
         L.push('▫️ _' + (g.penuh ? akt : g.mula + '–' + g.tamat + ' (' + g.waktu + ') · ' + akt) + '_' + (g.menunggu ? ' ⏳' : '') + (g.baharu ? ' 🆕' : ''));
-        g.staf.forEach(function (s) { L.push(s.no + '. ' + s.nama); });
+        g.staf.forEach(function (s) { L.push(s.no + '. ' + s.nama + (SET.RELIEF_WA_KELAS === 'YA' && s.kelas ? ' (' + s.kelas + ')' : '')); });
       });
     });
     var n = []; if (d.ringkasan.menunggu) n.push('⏳ menunggu kelulusan'); if (d.ringkasan.baharu) n.push('🆕 dimaklumkan selepas ' + m12(d.tutup.masa));
@@ -237,6 +278,13 @@
       var ds = /^\d{4}-\d{2}-\d{2}$/.test(t || '') ? t : t === 'HARI_INI' ? today() : esokKerja(today());
       return { ok: true, data: binaRelief(ds) };
     },
+    getStatusEdaran: function () { return { ok: true, data: { ok: true, versi: '2026 V22 (contoh)', bilGuru: stafGuru().length, bilSlot: 600, padan: stafGuru().length, tidakPadan: [], dibaca: today() + 'T' + nowT() } }; },
+    segerakJadualEdaran: function () { return fns.getStatusEdaran(); },
+    getPadananJadual: function () {
+      return { ok: true, data: { versi: '2026 V22 (contoh)', guru: stafGuru().map(function (u) { var ub = (JSON.parse(PADAN_UBAH))[u.userId] || ''; return { userId: u.userId, nama: u.name, auto: 'G-' + u.userId, ubah: ub, guruId: ub === '-' ? '' : (ub || 'G-' + u.userId) }; }),
+        edaran: stafGuru().map(function (u) { return { id: 'G-' + u.userId, nama: u.name.toUpperCase(), jenis: 'TETAP' }; }) } };
+    },
+    simpanPadananJadual: function (m) { PADAN_UBAH = JSON.stringify(m || {}); return { ok: true, data: { bil: Object.keys(m || {}).length } }; },
     getReliefPdf: function () { return GAGAL('PDF dijana oleh pelayan. Mod demo: guna halaman cetak.', 'TIDAK_DIKENALI'); },
     emelReliefSekarang: function (t) {
       if (!SET.RELIEF_EMEL) return GAGAL('E-mel penyelaras belum diisi. Isi di Tetapan aplikasi › Relief & WhatsApp.');

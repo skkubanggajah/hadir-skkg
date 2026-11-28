@@ -1271,6 +1271,7 @@
     $('#tSegerak').onclick = function () { segerakHijrahUI(this); };
     if ($('#tLoceng')) $('#tLoceng').onclick = function () { editorLoceng(); };
     if ($('#tNama')) $('#tNama').onclick = function () { editorNama(); };
+    if ($('#tEdaran')) $('#tEdaran').onclick = function () { editorEdaran(); };
     $('#pg').onclick = function (e) { var b = e.target.closest('.seg[data-k] button'); if (!b) return; [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); };
     $('#tSimpan').onclick = function () {
       var map = {}, btn = this, msg = $('#tMsg');
@@ -1332,7 +1333,8 @@
      v1.3 — RELIEF & WHATSAPP (Fasa 2 · pelayan v4.7 Relief.gs)
      ====================================================================== */
   var HARI_PANJANG = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
-  var LOCENG_LALAI = { LALAI: [['W1', '07:30', '08:00'], ['W2', '08:00', '08:30'], ['W3', '08:30', '09:00'], ['W4', '09:00', '09:30'], ['W5', '09:30', '10:00'], ['REHAT', '10:00', '10:20'], ['W6', '10:20', '10:50'], ['W7', '10:50', '11:20'], ['W8', '11:20', '11:50'], ['W9', '11:50', '12:20'], ['W10', '12:20', '12:50']] };
+  var LOCENG_LALAI = { LALAI: [['W1', '07:40', '08:10'], ['W2', '08:10', '08:40'], ['W3', '08:40', '09:10'], ['W4', '09:10', '09:40'], ['W5', '09:40', '10:10'], ['W6', '10:10', '10:40'], ['W7', '10:40', '11:10'], ['W8', '11:10', '11:40'], ['W9', '11:40', '12:10'], ['W10', '12:10', '12:40'], ['W11', '12:40', '13:10'], ['W12', '13:10', '13:40']] };
+  function adaEdaran() { return !!(S.set && Object.prototype.hasOwnProperty.call(S.set, 'RELIEF_SUMBER')); }   // pelayan v4.8
   /** Pelayan v4.7 ke atas (tetapan JADUAL_LOCENG wujud). Sebelum itu tab Relief tidak dipaparkan. */
   function adaRelief() { return !!(S.set && Object.prototype.hasOwnProperty.call(S.set, 'JADUAL_LOCENG')); }
   function bolehRelief() {
@@ -1378,17 +1380,25 @@
     var status = !d.hariBekerja ? '<span class="rlst off">' + ic('cal') + 'Bukan hari bekerja</span>'
       : t.lepas ? '<span class="rlst">' + ic('check') + 'Ditutup ' + esc(masa12(t.masa)) + ' ' + esc(HARI_PANJANG[wdOf(t.tarikh)]) + '</span>'
       : '<span class="rlst open">' + ic('clock') + 'Dibuka hingga ' + esc(masa12(t.masa)) + ' ' + esc(HARI_PANJANG[wdOf(t.tarikh)]) + '</span>';
-    var h = '<div class="card rlhead"><div class="rlday"><b>' + esc(tarikhRelief(d.tarikh)) + '</b>' + (d.hijrah ? '<span>' + esc(d.hijrah) + '</span>' : '') + '</div>' + status + '</div>';
+    var sb = d.sumber || {}, SA = peranan() === 'SUPER_ADMIN';
+    var sumberH = sb.jenis === 'EDARAN' ? '<span class="rlsrc ok">' + ic('grid') + 'Jadual aSc ' + esc(sb.versi || '') + '</span>'
+      : sb.jenis === 'LOCENG' && adaEdaran() ? '<span class="rlsrc warn">' + ic('alert') + 'Jadual loceng</span>' : '';
+    var h = '<div class="card rlhead"><div class="rlday"><b>' + esc(tarikhRelief(d.tarikh)) + '</b>' + (d.hijrah ? '<span>' + esc(d.hijrah) + '</span>' : '') + '</div><div class="rlchips">' + status + sumberH + '</div></div>';
+    if (SA && sb.jenis === 'LOCENG' && sb.sebab && adaEdaran()) h += '<div class="trial warn">' + ic('alert') + '<span><b>Edaran Jadual tidak bersambung.</b> ' + esc(sb.sebab) + ' Semua waktu dalam julat masa dikira.</span></div>';
+    if (SA && sb.tidakPadan && sb.tidakPadan.length) h += '<div class="trial warn">' + ic('user') + '<span><b>Belum dipadankan dengan Edaran:</b> ' + esc(sb.tidakPadan.join(', ')) + '. Semua waktu dalam julat dikira. Padankan di Tetapan aplikasi › Sambungan Edaran Jadual.</span></div>';
     h += '<div class="rltiles"><div class="rlt big"><b>' + rs.jumlah + '</b><span>Guru tiada di kelas</span></div>' +
       '<div class="rlt"><b>' + rs.penuh + '</b><span>Sepanjang hari</span></div><div class="rlt"><b>' + rs.ikutMasa + '</b><span>Ikut masa</span></div>' +
-      '<div class="rlt gold"><b>' + rs.puncak.bil + '</b><span>Puncak' + (rs.puncak.waktu ? ' <em>' + esc(rs.puncak.waktu) + '</em>' : '') + '</span></div></div>';
+      (sb.jenis === 'EDARAN' ? '<div class="rlt gold"><b>' + (rs.kelas || 0) + '</b><span>Kelas perlu relief</span></div></div>'
+        : '<div class="rlt gold"><b>' + rs.puncak.bil + '</b><span>Puncak' + (rs.puncak.waktu ? ' <em>' + esc(rs.puncak.waktu) + '</em>' : '') + '</span></div></div>');
     if (!d.kumpulan.length) {
       h += '<div class="card"><div class="empty">' + ic('check') + '<div><b>Semua guru di sekolah.</b><br>Tiada relief diperlukan untuk tarikh ini.</div></div></div>';
     } else {
       var maks = Math.max.apply(null, d.perlu.concat([1]));
-      h += '<div class="sec sec-row"><span>Peta waktu relief</span><span class="rlleg"><i class="L"></i>Luar <i class="C"></i>Cuti <i class="Q"></i>Menunggu</span></div>' +
-        '<div class="card rlgrid"><div class="rlscroll"><table><thead><tr><th class="nm">Guru</th>' + d.waktu.map(function (w) { return '<th><b>' + esc(w.k) + '</b><small>' + esc(w.m) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
-        d.grid.map(function (r) { return '<tr><td class="nm">' + esc(r.nama) + '</td>' + r.sel.map(function (v) { return '<td><i class="' + (v ? v.charAt(0) + (v.length > 1 ? ' Q' : '') : '') + '"></i></td>'; }).join('') + '</tr>'; }).join('') +
+      var rehat = {}; (d.rehat || []).forEach(function (x) { rehat[x.i] = 'R' + x.tahap; });
+      h += '<div class="sec sec-row"><span>Peta waktu relief</span>' + (rs.puncak && rs.puncak.bil ? '<em class="rlpk">Puncak ' + esc(rs.puncak.waktu) + '</em>' : '') + '</div>' +
+        '<div class="rlleg"><span><i class="L"></i>Luar</span><span><i class="C"></i>Cuti</span><span><i class="Q"></i>Menunggu</span>' + (sb.jenis === 'EDARAN' ? '<span><i class="F"></i>Tiada kelas</span>' : '') + '</div>' +
+        '<div class="card rlgrid"><div class="rlscroll"><table><thead><tr><th class="nm">Guru</th>' + d.waktu.map(function (w, i) { return '<th' + (rehat[i] ? ' class="rh"' : '') + '><b>' + esc(w.k) + '</b><small>' + (rehat[i] ? 'Rehat<br>T' + rehat[i].slice(1) : esc(w.m)) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+        d.grid.map(function (r) { return '<tr><td class="nm">' + esc(r.nama) + '</td>' + r.sel.map(function (v) { return '<td><i class="' + (!v ? '' : v.slice(-1) === '-' ? 'F' : v.charAt(0) + (v.length > 1 ? ' Q' : '')) + '"></i></td>'; }).join('') + '</tr>'; }).join('') +
         '</tbody><tfoot><tr><td class="nm">Perlu</td>' + d.perlu.map(function (n) { return '<td><span style="--a:' + (n / maks).toFixed(2) + '" class="' + (n ? 'n' : '') + '">' + n + '</span></td>'; }).join('') + '</tr></tfoot></table></div></div>';
       [[true, 'Sepanjang hari'], [false, 'Ikut masa']].forEach(function (x) {
         var gs = d.kumpulan.filter(function (g) { return g.penuh === x[0]; }); if (!gs.length) return;
@@ -1399,9 +1409,16 @@
           h += '<div class="rlg ' + (g.kategori === 'CUTI' ? 'cuti' : '') + '"><div class="rlgh"><div><b>' + esc(tajuk) + '</b>' +
             '<span>' + ic('clock') + (g.penuh ? 'Sepanjang hari' : esc(g.mula + ' – ' + g.tamat)) + (g.waktu ? ' · <em>' + esc(g.waktu) + '</em>' : '') + '</span></div>' +
             (g.baharu ? '<span class="pill BAHARU">BAHARU</span>' : '') + (g.menunggu ? '<span class="pill LEWAT">Menunggu</span>' : '') + '</div>' +
-            '<ol class="rls">' + g.staf.map(function (s) { return '<li><i>' + s.no + '</i><span>' + esc(s.nama) + (s.nama !== s.namaPenuh ? '<small>' + esc(s.namaPenuh) + '</small>' : '') + '</span>' + (s.status === 'MENUNGGU' ? '<em class="q">menunggu</em>' : '') + (s.baharu ? '<em class="nw">baharu</em>' : '') + '</li>'; }).join('') + '</ol></div>';
+            '<ol class="rls">' + g.staf.map(function (s) { return '<li><i>' + s.no + '</i><span>' + esc(s.nama) + (s.nama !== s.namaPenuh ? '<small>' + esc(s.namaPenuh) + '</small>' : '') + (s.kelas ? '<small class="kls">' + esc(s.kelas) + '</small>' : s.padan === true ? '<small class="kls nil">Tiada kelas dalam tempoh ini</small>' : '') + '</span>' + (s.status === 'MENUNGGU' ? '<em class="q">menunggu</em>' : '') + (s.baharu ? '<em class="nw">baharu</em>' : '') + '</li>'; }).join('') + '</ol></div>';
         });
       });
+    }
+    if (d.cadangan && d.cadangan.length) {
+      h += '<div class="sec sec-row"><span>Cadangan guru relief</span><span class="rlnote">Guru kosong &amp; berada di sekolah</span></div><div class="card rlcad">' +
+        d.cadangan.map(function (c) {
+          return '<div class="rc"><div class="rcw"><b>' + esc(c.w) + '</b><small>' + esc(c.m) + '</small></div><div class="rct"><b>' + esc(c.kelas) + ' · ' + esc(c.subjek) + '</b><span>ganti ' + esc(c.guru) + (c.menunggu ? ' · menunggu' : '') + '</span></div>' +
+            '<div class="rcc">' + (c.calon.length ? c.calon.map(function (k, n) { return '<span class="' + (n ? '' : 'top') + '">' + esc(k.nama) + '</span>'; }).join('') : '<span class="nil">Tiada guru kosong</span>') + '</div></div>';
+        }).join('') + '</div>';
     }
     h += '<div class="sec sec-row"><span>Mesej WhatsApp</span>' + (wa ? '' : '<span class="rlnote">Butang kongsi: suis WhatsApp</span>') + '</div>' +
       '<div class="card rlmsg"><pre id="rMsg">' + esc(d.mesej) + '</pre></div>';
@@ -1485,6 +1502,11 @@
       '<div class="row col"><label class="tx" for="t_RELIEF_EMEL"><b>E-mel penyelaras relief</b><span>Maksimum 5, pisah dengan koma</span></label><input class="inp sm" id="t_RELIEF_EMEL" data-k="RELIEF_EMEL" inputmode="email" autocomplete="off" placeholder="nama@moe-dl.edu.my" value="' + esc(tetapan('RELIEF_EMEL', '')) + '"></div>' +
       '<label class="row"><span class="tx"><b>Maklum segera MC / kecemasan</b><span>Hari ini, atau esok selepas waktu tutup</span></span>' + swH('RELIEF_MAKLUM_SEGERA', 'YA') + '</label>' +
       '<div class="row col"><div class="rhd"><span class="tx"><b>Nama dalam mesej WhatsApp</b><span>Ringkas: nama panggilan (boleh diubah)</span></span></div>' + segH('RELIEF_NAMA', [['RINGKAS', 'Ringkas'], ['PENUH', 'Penuh']], 'RINGKAS') + '</div>' +
+      (adaEdaran() ? '<div class="row col"><div class="rhd"><span class="tx"><b>Sumber waktu mengajar</b><span>Edaran: jadual aSc sebenar setiap guru</span></span></div>' + segH('RELIEF_SUMBER', [['EDARAN', 'Edaran Jadual'], ['LOCENG', 'Jadual loceng']], 'EDARAN') + '</div>' +
+        '<label class="row"><span class="tx"><b>Cadangan guru relief</b><span>Guru kosong &amp; berada di sekolah</span></span>' + swH('RELIEF_CADANGAN', 'YA') + '</label>' +
+        '<label class="row"><span class="tx"><b>Kelas dalam mesej WhatsApp</b><span>Cth: Fuad (W4 TASMIK 3D)</span></span>' + swH('RELIEF_WA_KELAS', 'TIDAK') + '</label>' +
+        '<div class="row"><label class="tx" for="t_REHAT_TAHAP"><b>Waktu rehat Tahap 1, Tahap 2</b><span>Penanda peta waktu</span></label><input class="inp sm tm" id="t_REHAT_TAHAP" data-k="REHAT_TAHAP" maxlength="12" value="' + esc(tetapan('REHAT_TAHAP', 'W5,W6')) + '"></div>' +
+        '<button class="row" id="tEdaran" type="button"><span class="ic">' + ic('grid') + '</span><span class="tx"><b>Sambungan Edaran Jadual</b><span>Status, segerak &amp; padanan guru</span></span>' + ic('chevR') + '</button>' : '') +
       '<button class="row" id="tLoceng" type="button"><span class="ic">' + ic('bell') + '</span><span class="tx"><b>Jadual loceng</b><span>' + esc(ringkas) + '</span></span>' + ic('chevR') + '</button>' +
       '<button class="row" id="tNama" type="button"><span class="ic">' + ic('user') + '</span><span class="tx"><b>Nama ringkas guru</b><span>Nama dalam mesej WhatsApp</span></span>' + ic('chevR') + '</button>' +
       (st.masa ? '<div class="row"><span class="tx"><b>E-mel terakhir</b><span>' + esc(String(st.masa).replace('T', ' ').slice(0, 16)) + ' · ' + esc(String(st.jenis || '').toLowerCase()) + ' · ' + st.jumlah + ' guru</span></span></div>' : '') +
@@ -1545,6 +1567,48 @@
             tutupSemua();
             return muatSemula(true).then(function () { binaKerangka(); pergi('tetapan'); toast('Jadual loceng disimpan.'); });
           }).catch(function (e) { btn.disabled = false; btn.innerHTML = ic('check') + 'Simpan jadual loceng'; if (!e.senyap) err.textContent = e.message; });
+        };
+      });
+  }
+  /** v1.4: status sambungan Edaran Jadual, segerak & padanan guru Kehadiran ↔ Edaran. */
+  function editorEdaran() {
+    lembaran('Sambungan Edaran Jadual', '<div class="frm"><div id="edSt" class="edst"><span class="spin sm"></span>Menyemak sambungan…</div>' +
+      '<button class="btn block ghost" id="edSeg" type="button">' + ic('refresh') + 'Segerak jadual sekarang</button>' +
+      '<div class="sec" style="margin-top:14px">Padanan guru</div><p class="fnote" style="margin-top:0">Padanan automatik ikut nama. Pilih sendiri jika salah, atau "Tiada dalam jadual".</p>' +
+      '<input class="inp sm" id="edCari" placeholder="Cari nama…"><div class="pick nmlist" id="edList"><div class="pk"><span>Memuatkan…</span></div></div><div class="msg err" id="edErr"></div>' +
+      '<button class="btn block gold" id="edSimpan" disabled>' + ic('check') + 'Simpan padanan</button></div>', function (sh) {
+        function status(r) {
+          var st = r && r.ok ? r.data : null, el = $('#edSt', sh);
+          if (!st) { el.innerHTML = ic('alert') + esc(r && r.message || 'Tidak dapat menyemak.'); el.className = 'edst bad'; return; }
+          el.className = 'edst ' + (st.ok ? 'ok' : 'bad');
+          el.innerHTML = st.ok ? ic('check') + '<span><b>Bersambung: ' + esc(st.versi || '') + '</b> · ' + st.bilGuru + ' guru · ' + st.padan + ' guru Kehadiran dipadankan' + (st.tidakPadan.length ? '<br><small>Belum: ' + esc(st.tidakPadan.join(', ')) + '</small>' : '') + '</span>'
+            : ic('alert') + '<span><b>Tidak bersambung.</b> ' + esc(st.sebab) + '</span>';
+        }
+        function senarai() {
+          api('getPadananJadual').then(function (r) {
+            if (!r.ok) { $('#edList', sh).innerHTML = '<div class="pk"><span>' + esc(r.message) + '</span></div>'; return; }
+            var pil = '<option value="">Automatik</option><option value="-">Tiada dalam jadual</option>' + r.data.edaran.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.nama) + '</option>'; }).join('');
+            var namaE = {}; r.data.edaran.forEach(function (g) { namaE[g.id] = g.nama; });
+            $('#edList', sh).innerHTML = r.data.guru.map(function (g) {
+              return '<div class="pk nm ed" data-q="' + esc(g.nama.toLowerCase()) + '"><span>' + esc(g.nama) + '<small class="' + (g.guruId ? '' : 'bad') + '">' + (g.guruId ? '→ ' + esc(namaE[g.guruId] || g.guruId) : 'Belum dipadankan') + (g.ubah ? ' (manual)' : '') + '</small></span>' +
+                '<select class="inp sm" data-u="' + esc(g.userId) + '">' + pil + '</select></div>';
+            }).join('');
+            r.data.guru.forEach(function (g) { var sel = sh.querySelector('select[data-u="' + g.userId + '"]'); if (sel) sel.value = g.ubah || ''; });
+            $('#edSimpan', sh).disabled = false;
+          }).catch(function (e) { if (!e.senyap) $('#edList', sh).innerHTML = '<div class="pk"><span>' + esc(e.message) + '</span></div>'; });
+        }
+        api('getStatusEdaran').then(function (r) { status(r); if (r.ok && r.data.ok) senarai(); else $('#edList', sh).innerHTML = '<div class="pk"><span>Sambungkan Edaran Jadual dahulu.</span></div>'; }).catch(function (e) { if (!e.senyap) status({ ok: false, message: e.message }); });
+        $('#edSeg', sh).onclick = function () {
+          var b = this; b.disabled = true; b.innerHTML = '<span class="spin sm"></span>Menyegerak…';
+          api('segerakJadualEdaran').then(function (r) { b.disabled = false; b.innerHTML = ic('refresh') + 'Segerak jadual sekarang'; status(r); if (r.ok && r.data.ok) { senarai(); toast('Jadual Edaran disegerak.'); } })
+            .catch(function (e) { b.disabled = false; b.innerHTML = ic('refresh') + 'Segerak jadual sekarang'; if (!e.senyap) status({ ok: false, message: e.message }); });
+        };
+        $('#edCari', sh).oninput = function () { var q = this.value.trim().toLowerCase(); [].forEach.call(sh.querySelectorAll('.pk.ed'), function (p) { p.hidden = q && p.getAttribute('data-q').indexOf(q) === -1; }); };
+        $('#edSimpan', sh).onclick = function () {
+          var map = {}, b = this; [].forEach.call(sh.querySelectorAll('select[data-u]'), function (x) { if (x.value) map[x.getAttribute('data-u')] = x.value; });
+          b.disabled = true;
+          api('simpanPadananJadual', map).then(function (r) { b.disabled = false; if (!r.ok) { $('#edErr', sh).textContent = r.message; return; } toast(r.data.bil + ' padanan manual disimpan.'); senarai(); })
+            .catch(function (e) { b.disabled = false; if (!e.senyap) $('#edErr', sh).textContent = e.message; });
         };
       });
   }
