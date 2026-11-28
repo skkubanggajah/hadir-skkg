@@ -59,7 +59,7 @@
     return ((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase();
   }
   function namaPendek(n) { return String(n || '').replace(/\s+(bin|binti|bt|b\.|a\/l|a\/p)\s.*$/i, '').trim() || n; }
-  function hm(t) { return t ? String(t).slice(0, 5) : '--:--'; }
+  function hm(t) { if (!t) return '--:--'; var m = String(t).match(/(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : String(t).slice(0, 5); } // v1.2.1: '9:01:05' → 09:01
   function toMin(t) { var a = String(t || '').split(':'); return a.length < 2 ? NaN : (+a[0]) * 60 + (+a[1]); }
   function tempoh(a, b) { var m = toMin(b) - toMin(a); if (!isFinite(m) || m < 0) return ''; return Math.floor(m / 60) + 'j ' + (m % 60) + 'm'; }
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* abaikan */ } }
