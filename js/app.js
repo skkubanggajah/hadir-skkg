@@ -1,5 +1,5 @@
 /**
- * app.js — HADIR SKKG (PWA) v1.0.0
+ * app.js — HADIR SKKG (PWA) v1.1.0
  * Aplikasi telefon daftar masuk/keluar staf SK Kubang Gajah.
  * Pelayan: web app Sistem Kehadiran SKKG (Apps Script) melalui Pwa.gs (?aksi=pwa).
  * Semua semakan (token, PIN, peranan, GPS, QR, swafoto) berlaku di pelayan; aplikasi ini
@@ -19,16 +19,21 @@
   var REHAT_MS = (Number(C.REHAT_MINIT) || 15) * 60000;
   var JAM_TOKEN = 8;
 
-  var K = { MYKAD: 'hadir_mykad', NAMA: 'hadir_nama', TOKEN: 'hadir_token', AKTIF: 'hadir_aktif', DEV: 'hadir_dev_id', PASANG: 'hadir_pasang_tutup' };
+  var K = { MYKAD: 'hadir_mykad', NAMA: 'hadir_nama', TOKEN: 'hadir_token', AKTIF: 'hadir_aktif', DEV: 'hadir_dev_id', PASANG: 'hadir_pasang_tutup', TEMA: 'hadir_tema', BUNYI: 'hadir_bunyi' };
   var S = {
     token: null, bundle: null, set: {}, info: null, tab: 'utama', mykad: '', pin: '', ingat: true,
     gps: null, gpsWatch: null, gpsPerm: 'prompt', offset: 0, bulan: null, rekod: {}, installEvt: null,
-    dev: null, flow: null, cam: null, tick: null
+    dev: null, flow: null, cam: null, tick: null, minggu: null, pilihTarikh: null
   };
   var HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
   var HARI_P = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
   var BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-  var PERANAN = { SUPER_ADMIN: 'Super Admin', PENTADBIR: 'Pentadbir', ADMIN: 'Pembantu Tadbir Operasi', GURU: 'Guru / PPM' };
+  var PERANAN = { SUPER_ADMIN: 'Super Admin', PENTADBIR: 'Pentadbir', ADMIN: 'Pembantu Tadbir Operasi', GURU: 'Guru' };
+  /** Guru & PPM berkongsi peranan GURU di pelayan, tetapi dipaparkan berasingan ikut jawatan (jadual ikut Kumpulan Waktu Kerja masing-masing). */
+  function labelPeranan(u) {
+    if (u && u.role === 'GURU' && /pembantu\s+pengurusan\s+murid|\bPPM\b/i.test(u.position || '')) return 'PPM';
+    return PERANAN[u && u.role] || (u && u.role) || '';
+  }
   var STATUS = { HADIR: 'Hadir', LEWAT: 'Lewat', CUTI: 'Cuti', URUSAN_RASMI: 'Urusan rasmi', KURSUS: 'Kursus', MESYUARAT: 'Mesyuarat', TIDAK_HADIR: 'Tidak hadir', SELESAI: 'Selesai' };
 
   /* ======================================================================
@@ -64,6 +69,31 @@
   }
   function salam() { var h = +parts(kini()).H; return h < 12 ? 'Selamat pagi' : h < 14 ? 'Selamat tengah hari' : h < 19 ? 'Selamat petang' : 'Selamat malam'; }
   function tarikhPanjang(p) { return HARI[p.wd] + ', ' + p.d + ' ' + BULAN[p.m - 1] + ' ' + p.y; }
+
+  /* ---------------- Tarikh Hijrah (Umm al-Qura, boleh dilaras ±hari dalam config.js) ---------------- */
+  var BULAN_H = ['Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jamadilawal', 'Jamadilakhir', 'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijah'];
+  var fmtH = (function () {
+    var cal = ['islamic-umalqura', 'islamic'];
+    for (var i = 0; i < cal.length; i++) {
+      try {
+        var f = new Intl.DateTimeFormat('en-u-ca-' + cal[i] + '-nu-latn', { timeZone: TZ, day: 'numeric', month: 'numeric', year: 'numeric' });
+        if (/islamic/.test(f.resolvedOptions().calendar)) return f;
+      } catch (e) { /* cuba seterusnya */ }
+    }
+    return null;
+  })();
+  /** ds = 'yyyy-mm-dd' (tarikh Masihi tempatan) → '18 Jamadilakhir 1448H' */
+  function hijrah(ds) {
+    if (!fmtH || !ds) return '';
+    var a = String(ds).split('-'), laras = Number(C.HIJRAH_LARAS) || 0;
+    var d = new Date(Date.UTC(+a[0], +a[1] - 1, +a[2] + laras, 4));   // 12:00 waktu Malaysia
+    var o = {}; fmtH.formatToParts(d).forEach(function (x) { o[x.type] = x.value; });
+    var m = parseInt(o.month, 10), hy = parseInt(String(o.year || o.relatedYear || '').replace(/\D/g, ''), 10);
+    if (!(m >= 1 && m <= 12) || !hy) return '';
+    return parseInt(o.day, 10) + ' ' + BULAN_H[m - 1] + ' ' + hy + 'H';
+  }
+  function jamHtml(p) { return p.H + '<i class="col">:</i>' + p.M + '<s>' + p.S + '</s>'; }
+  function tarikhHtml(p) { var h = hijrah(p.ds); return '<b>' + HARI[p.wd] + '</b><span>' + p.d + ' ' + BULAN[p.m - 1] + ' ' + p.y + '</span>' + (h ? '<em>' + h + '</em>' : ''); }
   function haversine(a, b, c, d) {
     var R = 6371000, r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r;
     var x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2);
@@ -97,7 +127,9 @@
     brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
     loader: '<path d="M12 3a9 9 0 1 0 9 9"/>',
     gps: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>'
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+    bell: '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
   };
   function ic(n, cls) { return '<svg class="i ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
 
@@ -345,6 +377,7 @@
     hentiJam(); if (t !== 'utama') hentiGps();
     if (t === 'utama') lukisUtama(); else if (t === 'rekod') lukisRekod(); else lukisProfil();
     window.scrollTo(0, 0);
+    var pg = $('#pg'); if (pg) { pg.classList.remove('enter'); void pg.offsetWidth; pg.classList.add('enter'); setTimeout(function () { pg.classList.remove('enter'); }, 600); }
   }
   function kepala(isi, cls) {
     return '<header class="hd ' + (cls || '') + '"><div class="top"><img src="icons/crest.png" alt=""><div class="t"><b>Hadir SKKG</b><span>SK Kubang Gajah</span></div>' +
@@ -381,16 +414,16 @@
     if (!boleh('CHECK_IN') && !boleh('CHECK_OUT')) {
       aksi = '<div class="empty">' + ic('shield') + '<div>Akaun anda tidak merekod kehadiran harian melalui aplikasi ini.</div></div>';
     } else {
-      var lbl = st === 'MASUK' ? ['masuk', 'Daftar<br>Masuk', 'Tekan untuk rekod', ''] : st === 'KELUAR' ? ['keluar', 'Daftar<br>Keluar', 'Tekan untuk rekod', 'out'] : ['check', 'Selesai', 'Hari ini direkod', 'done'];
-      aksi = '<div class="actwrap"><button class="act ' + lbl[3] + '" id="act" aria-label="' + (st === 'SELESAI' ? 'Kehadiran hari ini selesai' : 'Daftar ' + st.toLowerCase()) + '"><span class="ring"></span><span class="core">' + ic(lbl[0]) + '<b>' + lbl[1] + '</b><span>' + lbl[2] + '</span></span></button>' +
-        '<div class="acthint">' + (st === 'SELESAI' ? 'Terima kasih. Kehadiran anda hari ini lengkap.' : kaedah ? 'Anda perlu mengimbas kod QR sekolah, kemudian lokasi disahkan.' : 'Lokasi anda disahkan secara automatik semasa menekan butang.') + '</div>' +
+      var lbl = st === 'MASUK' ? ['masuk', 'Daftar Masuk', 'Sentuh untuk rekod', 'in'] : st === 'KELUAR' ? ['keluar', 'Daftar Keluar', 'Sentuh untuk rekod', 'out'] : ['check', 'Selesai', 'Hari ini direkod', 'done'];
+      aksi = '<div class="actwrap"><button class="act ' + lbl[3] + '" id="act" aria-label="' + (st === 'SELESAI' ? 'Kehadiran hari ini selesai' : 'Daftar ' + st.toLowerCase()) + '"><svg class="prog" viewBox="0 0 212 212" aria-hidden="true"><circle class="trk" cx="106" cy="106" r="101"/><circle class="arc" cx="106" cy="106" r="101" pathLength="100" stroke-dasharray="' + (kemajuan() * 100).toFixed(1) + ' 100"/></svg><span class="core">' + (st === 'SELESAI' ? ic('check') : cap()) + '<b>' + lbl[1] + '</b><span>' + lbl[2] + '</span></span></button>' +
+        '<div class="when" id="hint">' + teksMasa() + '</div>' + (kaedah && st !== 'SELESAI' ? '<div class="acthint">Imbas kod QR sekolah, kemudian lokasi disahkan.</div>' : '') +
         '<div class="chips">' + (st === 'SELESAI' ? '' : '<span class="chip wait" id="gpsChip">' + ic('loader') + 'Menyemak lokasi…</span>') +
         '<span class="chip">' + ic(kaedah ? 'qr' : 'shield') + (kaedah ? 'QR + GPS' : 'Disahkan GPS') + '</span></div></div>';
     }
 
     $('#pg').innerHTML = kepala(
       '<div class="hello"><small>' + salam() + ',</small><h2>' + esc(namaPendek(u.name)) + '</h2></div>' +
-      '<div class="clock"><div class="tm" id="jam">' + p.H + ':' + p.M + '<s>' + p.S + '</s></div><div class="dt" id="tkh"><b>' + HARI[p.wd] + '</b>' + p.d + ' ' + BULAN[p.m - 1] + ' ' + p.y + '</div></div>'
+      '<div class="clock"><div class="tm" id="jam">' + jamHtml(p) + '</div><div class="dt" id="tkh">' + tarikhHtml(p) + '</div></div>'
     ) +
       '<div class="pg-body">' +
       '<div class="card"><div class="stats">' +
@@ -398,13 +431,78 @@
       '<div class="stat"><div class="l">' + ic('keluar') + 'Keluar</div><div class="v ' + (r.CHECK_OUT ? '' : 'dim') + '">' + hm(r.CHECK_OUT) + '</div></div>' +
       '<div class="stat"><div class="l">' + ic('clock') + 'Tempoh</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '" id="tempoh">' + (r.CHECK_IN ? (tempoh(r.CHECK_IN, r.CHECK_OUT || (p.H + ':' + p.M)) || '0j 0m') : '—') + '</div></div>' +
       '</div>' + jadual + notis + '</div>' +
-      aksi + sepandukPasang() +
+      aksi + mingguSeksyen() + sepandukPasang() +
       '</div>';
 
     var act = $('#act'); if (act && st !== 'SELESAI') act.onclick = function () { mulaDaftar(st); };
+    var kr = $('#keRekod'); if (kr) kr.onclick = function () { pergi('rekod'); };
+    muatMinggu();
     ikatPasang();
     mulaJam();
     if (st !== 'SELESAI' && act) mulaGps();
+  }
+
+  /* ---------------- v1.1: cincin kemajuan, kiraan masa, 7 hari terakhir ---------------- */
+  function nowMin() { var p = parts(kini()); return (+p.H) * 60 + (+p.M); }
+  function fmtDur(m) { m = Math.max(0, Math.round(m)); var h = Math.floor(m / 60), n = m % 60; return h ? h + 'j ' + n + 'm' : n + ' min'; }
+  function kemajuan() {
+    var st = keadaan(), sc = S.bundle && S.bundle.mySchedule, r = (S.bundle && S.bundle.myAttendanceToday) || {};
+    if (st !== 'KELUAR') return 1;
+    var a = toMin(r.CHECK_IN), b = sc && sc.end ? toMin(sc.end) : NaN;
+    if (!isFinite(a) || !isFinite(b) || b <= a) return 0.5;
+    return Math.max(0.03, Math.min(1, (nowMin() - a) / (b - a)));
+  }
+  function teksMasa() {
+    var st = keadaan(), sc = S.bundle && S.bundle.mySchedule, r = (S.bundle && S.bundle.myAttendanceToday) || {}, n = nowMin();
+    if (st === 'SELESAI') { var t = tempoh(r.CHECK_IN, r.CHECK_OUT); return ic('check') + '<span>Kehadiran hari ini lengkap' + (t ? ' · <b>' + t + '</b>' : '') + '</span>'; }
+    if (!sc || !sc.working) return ic('cal') + '<span>' + esc(sc && sc.holiday ? sc.holiday : 'Bukan hari bekerja biasa') + '</span>';
+    if (st === 'MASUK') {
+      var s = toMin(sc.start), g = Number(sc.grace) || 0;
+      if (!isFinite(s)) return ic('clock') + '<span>Sedia untuk daftar masuk</span>';
+      if (n < s) return ic('clock') + '<span>Waktu mula <b>' + esc(sc.start) + '</b> · dalam ' + fmtDur(s - n) + '</span>';
+      if (n <= s + g) return ic('clock') + '<span>Waktu mula <b>' + esc(sc.start) + '</b> · dalam tempoh ihsan</span>';
+      return '<span class="late">' + ic('alert') + '<span>Waktu mula <b>' + esc(sc.start) + '</b> · sudah ' + fmtDur(n - s) + '</span></span>';
+    }
+    var e = toMin(sc.end);
+    if (!isFinite(e)) return ic('clock') + '<span>Sedang bertugas</span>';
+    if (n < e) return ic('clock') + '<span>Waktu tamat <b>' + esc(sc.end) + '</b> · lagi ' + fmtDur(e - n) + '</span>';
+    return ic('check') + '<span>Waktu kerja tamat · <b>boleh daftar keluar</b></span>';
+  }
+  /** Cap jari (lukisan asal SVG) sebagai latar butang daftar */
+  function cap() {
+    return '<span class="scan" aria-hidden="true"></span><svg class="fp" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset=".5" class="s2"/><stop offset=".86" class="s3"/></linearGradient></defs>' +
+      '<g fill="none" stroke="url(#fpg)" stroke-width="1.45" stroke-linecap="round"><path d="M48.2 60 C47.6 54 48 49.5 50.2 49 C52.6 48.6 53.4 52 53.2 56 C53 59.5 52.4 62 51.6 64.5"/><path d="M44.00 58.81 C43.75 55.68 43.75 53.49 43.75 52.55 A6.25 7.38 0 0 1 56.25 52.55 C56.25 54.84 55.95 56.61 55.27 57.63"/><path d="M40.75 63.17 C40.40 58.14 40.40 54.61 40.40 53.10 A9.60 11.33 0 0 1 59.60 53.10 C59.60 56.11 59.30 58.46 58.54 59.80" pathLength="100" stroke-dasharray="30 4.5 100"/><path d="M37.48 64.87 C37.05 59.26 37.05 55.33 37.05 53.65 A12.95 15.28 0 0 1 62.95 53.65 C62.95 57.68 62.65 60.82 61.81 62.61"/><path d="M34.20 66.85 C33.70 60.53 33.70 56.10 33.70 54.20 A16.30 19.23 0 0 1 66.30 54.20 C66.30 58.99 66.00 62.71 65.08 64.84" pathLength="100" stroke-dasharray="70 5 100"/><path d="M30.91 71.14 C30.35 62.94 30.35 57.21 30.35 54.75 A19.65 23.19 0 0 1 69.65 54.75 C69.65 60.77 69.35 65.45 68.35 68.13" pathLength="100" stroke-dasharray="44 4.5 100"/><path d="M27.61 72.48 C27.00 63.89 27.00 57.88 27.00 55.30 A23.00 27.14 0 0 1 73.00 55.30 C73.00 61.51 72.70 66.35 71.62 69.11"/><path d="M24.31 75.42 C23.65 65.64 23.65 58.79 23.65 55.85 A26.35 31.09 0 0 1 76.35 55.85 C76.35 63.60 76.05 69.63 74.89 73.08" pathLength="100" stroke-dasharray="63 5 100"/><path d="M21.01 80.18 C20.30 68.29 20.30 59.97 20.30 56.40 A29.70 35.05 0 0 1 79.70 56.40 C79.70 63.97 79.40 69.86 78.16 73.23" pathLength="100" stroke-dasharray="44 4.5 100"/><path d="M17.70 84.00 C16.95 70.47 16.95 61.01 16.95 56.95 A33.05 39.00 0 0 1 83.05 56.95 C83.05 66.62 82.75 74.15 81.43 78.44"/><path d="M14.39 85.96 C13.60 71.73 13.60 61.77 13.60 57.50 A36.40 42.95 0 0 1 86.40 57.50 C86.40 67.56 86.10 75.38 84.70 79.85" pathLength="100" stroke-dasharray="36 4.5 100"/><path d="M11.08 87.42 C10.25 72.74 10.25 62.46 10.25 58.05 A39.75 46.90 0 0 1 89.75 58.05 C89.75 68.15 89.45 76.01 87.97 80.50" pathLength="100" stroke-dasharray="66 5 100"/><path d="M7.77 91.49 C6.90 75.04 6.90 63.53 6.90 58.60 A43.10 50.86 0 0 1 93.10 58.60 C93.10 69.62 92.80 78.18 91.24 83.08" pathLength="100" stroke-dasharray="37 4.5 100"/><path d="M4.45 93.42 C3.55 76.29 3.55 64.29 3.55 59.15 A46.45 54.81 0 0 1 96.45 59.15 C96.45 71.27 96.15 80.69 94.51 86.08" pathLength="100" stroke-dasharray="68 5 100"/></g></svg>';
+  }
+  function kemasMasa() {
+    var h = $('#hint'); if (h) h.innerHTML = teksMasa();
+    var a = document.querySelector('#act .arc'); if (a) a.setAttribute('stroke-dasharray', (kemajuan() * 100).toFixed(1) + ' 100');
+  }
+  function tarikhTambah(ds, n) { var a = ds.split('-'); return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2] + n)).toISOString().slice(0, 10); }
+  function wdOf(ds) { var a = String(ds).split('-'); return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2])).getUTCDay(); }
+  function statusRekod(r) { return r ? (r.STATUS || (r.CHECK_IN ? 'HADIR' : '')) : ''; }
+  function mingguSeksyen() {
+    return '<div class="sec sec-row"><span>7 hari terakhir</span><button class="link" id="keRekod">Lihat rekod' + ic('chevR') + '</button></div><div class="card week" id="week">' + mingguHtml() + '</div>';
+  }
+  function mingguHtml() {
+    var today = parts(kini()).ds, peta = {}, sedia = !!(S.minggu && S.minggu.hari === today);
+    ((S.minggu && S.minggu.rows) || []).forEach(function (r) { peta[r.DATE] = r; });
+    var t = S.bundle && S.bundle.myAttendanceToday; if (t && t.CHECK_IN) peta[today] = t;
+    var h = '';
+    for (var i = 6; i >= 0; i--) {
+      var ds = tarikhTambah(today, -i), st = statusRekod(peta[ds]);
+      h += '<div class="wd' + (i === 0 ? ' today' : '') + '" title="' + esc(STATUS[st] || 'Tiada rekod') + '"><span>' + HARI_P[wdOf(ds)] + '</span><b>' + (+ds.slice(8)) + '</b><i class="dot ' + (st || (sedia || i === 0 ? 'NONE' : 'LOAD')) + '"></i></div>';
+    }
+    return h;
+  }
+  function muatMinggu() {
+    var today = parts(kini()).ds;
+    if (S.minggu && S.minggu.hari === today) return;
+    api('getMyAttendance', tarikhTambah(today, -6), today).then(function (r) {
+      var w = $('#week');
+      if (!r.ok) { if (w) { if (w.previousElementSibling) w.previousElementSibling.remove(); w.remove(); } return; }
+      S.minggu = { hari: today, rows: r.data || [] };
+      if (w) w.innerHTML = mingguHtml();
+    }).catch(function () { /* senyap: kad minggu ialah tambahan */ });
   }
 
   function mulaJam() {
@@ -412,11 +510,12 @@
     S.tick = setInterval(function () {
       var j = $('#jam'); if (!j) return hentiJam();
       var p = parts(kini());
-      j.innerHTML = p.H + ':' + p.M + '<s>' + p.S + '</s>';
+      j.innerHTML = jamHtml(p);
       if (p.S === '00') {
+        kemasMasa();
         var r = S.bundle && S.bundle.myAttendanceToday, t = $('#tempoh');
         if (t && r && r.CHECK_IN && !r.CHECK_OUT) t.textContent = tempoh(r.CHECK_IN, p.H + ':' + p.M) || '0j 0m';
-        var d = $('#tkh'); if (d) d.innerHTML = '<b>' + HARI[p.wd] + '</b>' + p.d + ' ' + BULAN[p.m - 1] + ' ' + p.y;
+        var d = $('#tkh'); if (d) d.innerHTML = tarikhHtml(p);
         if (S.bundle && S.bundle.myAttendanceToday && S.bundle.myAttendanceToday.DATE && S.bundle.myAttendanceToday.DATE !== p.ds) muatSemula(true); // hari baharu
       }
     }, 1000);
@@ -580,6 +679,7 @@
 
   function kejayaan(jenis, r) {
     vibrate([60, 50, 120]);
+    S.rekod = {};
     var masuk = jenis === 'MASUK', lewat = masuk && r.STATUS === 'LEWAT';
     var t = String((masuk ? r.CHECK_IN : r.CHECK_OUT) || '');
     var p = parts(kini());
@@ -599,14 +699,15 @@
     var d = document.createElement('div');
     d.className = 'win' + (lewat ? ' late' : '');
     d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'assertive');
-    d.innerHTML = '<div class="pnl"><div class="badge">' + ic(lewat ? 'clock' : 'check') + '</div>' +
-      '<h2>' + (masuk ? 'DAFTAR MASUK BERJAYA' : 'DAFTAR KELUAR BERJAYA') + '</h2>' +
+    d.innerHTML = '<div class="pnl"><div class="fx">' + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(function (a) { return '<i style="--a:' + a + 'deg"></i>'; }).join('') + '<div class="badge">' + ic(lewat ? 'clock' : 'check') + '</div></div>' +
+      '<h2>' + (lewat ? '' : '<span class="tq">' + 'TAHNIAH!' + '</span>') + (masuk ? 'DAFTAR MASUK BERJAYA' : 'DAFTAR KELUAR BERJAYA') + '</h2>' +
       '<div class="t">' + esc(t.slice(0, 5)) + '<s>' + esc(t.slice(6, 8)) + '</s></div>' +
-      '<div class="d">' + tarikhPanjang(p) + '</div>' +
+      '<div class="d">' + tarikhPanjang(p) + (hijrah(p.ds) ? '<br><span class="hj">' + hijrah(p.ds) + '</span>' : '') + '</div>' +
       '<span class="pill ' + (masuk ? esc(r.STATUS) : 'SELESAI') + '">' + esc(masuk ? (STATUS[r.STATUS] || r.STATUS) : 'Selesai') + (lewat ? ' · ' + esc(r.LATE_MINUTES) + ' min' : '') + '</span>' +
       '<ul>' + li.map(function (x) { return '<li>' + ic(x[0]) + '<span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' +
       '<div class="sp"></div><button class="btn" id="winOk">' + (masuk ? 'Selamat bertugas' : 'Terima kasih') + '</button></div>';
     document.body.appendChild(d);
+    bunyi(lewat);
     $('#winOk', d).onclick = function () { d.remove(); };
   }
 
@@ -706,19 +807,52 @@
     var p = parts(kini());
     if (!S.bulan) S.bulan = { y: p.y, m: p.m };
     var b = S.bulan, kini_ = b.y === p.y && b.m === p.m;
+    var key = b.y + '-' + (b.m < 10 ? '0' : '') + b.m;
     $('#pg').innerHTML = kepala('<h1 class="pg">Rekod kehadiran</h1><div class="mnav"><button id="mPrev" aria-label="Bulan sebelum">' + ic('chevL') + '</button><b>' + BULAN[b.m - 1] + ' ' + b.y + '</b><button id="mNext" aria-label="Bulan berikut" ' + (kini_ ? 'disabled' : '') + '>' + ic('chevR') + '</button></div>', 'slim') +
-      '<div class="pg-body"><div class="tiles" id="tiles">' + tileHtml(null) + '</div><div class="sec">Harian</div><div class="days" id="days"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>';
+      '<div class="pg-body"><div class="tiles" id="tiles">' + tileHtml(null) + '</div>' +
+      '<div class="card cal" id="cal">' + kalendarHtml(key, null) + '</div>' +
+      '<div class="card daydet" id="det"><div class="none">' + ic('cal') + 'Memuatkan rekod…</div></div></div>';
     $('#mPrev').onclick = function () { b.m--; if (b.m < 1) { b.m = 12; b.y--; } lukisRekod(); };
     $('#mNext').onclick = function () { if (kini_) return; b.m++; if (b.m > 12) { b.m = 1; b.y++; } lukisRekod(); };
-    var key = b.y + '-' + (b.m < 10 ? '0' : '') + b.m;
-    var isi = function (rows) { if (S.tab !== 'rekod' || !$('#days')) return; $('#tiles').innerHTML = tileHtml(rows); $('#days').innerHTML = senaraiHtml(rows); };
+    var isi = function (rows) {
+      if (S.tab !== 'rekod' || !$('#cal')) return;
+      if (!S.pilihTarikh || S.pilihTarikh.slice(0, 7) !== key) S.pilihTarikh = kini_ ? p.ds : ((rows[0] && rows[0].DATE) || key + '-01');
+      $('#tiles').innerHTML = tileHtml(rows); $('#cal').innerHTML = kalendarHtml(key, rows);
+      pilihHari(S.pilihTarikh, rows);
+      $('#cal').onclick = function (e) { var c = e.target.closest('[data-d]'); if (!c || c.disabled) return; S.pilihTarikh = c.getAttribute('data-d'); pilihHari(S.pilihTarikh, rows); vibrate(6); };
+    };
     if (S.rekod[key] && !kini_) return isi(S.rekod[key]);
     if (S.rekod[key]) isi(S.rekod[key]);
     api('getMyAttendance', key + '-01', key + '-31').then(function (r) {
-      if (!r.ok) { $('#days').innerHTML = '<div class="empty">' + ic('alert') + '<div>' + esc(r.message) + '</div></div>'; return; }
+      if (!r.ok) { if ($('#det')) $('#det').innerHTML = '<div class="none">' + ic('alert') + esc(r.message) + '</div>'; return; }
       S.rekod[key] = (r.data || []).slice().sort(function (a, c) { return String(c.DATE).localeCompare(String(a.DATE)); });
       isi(S.rekod[key]);
-    }).catch(function (e) { if (!e.senyap && $('#days')) $('#days').innerHTML = '<div class="empty">' + ic('wifiOff') + '<div>' + esc(e.message) + '</div></div>'; });
+    }).catch(function (e) { if (!e.senyap && $('#det')) $('#det').innerHTML = '<div class="none">' + ic('wifiOff') + esc(e.message) + '</div>'; });
+  }
+  function kalendarHtml(key, rows) {
+    var a = key.split('-'), y = +a[0], m = +a[1], jum = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var mula = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, today = parts(kini()).ds, peta = {};
+    (rows || []).forEach(function (r) { peta[r.DATE] = r; });
+    var h = '<div class="cg hdr">' + ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div><div class="cg">';
+    for (var i = 0; i < mula; i++) h += '<span></span>';
+    for (var d = 1; d <= jum; d++) {
+      var ds = key + '-' + (d < 10 ? '0' : '') + d, st = statusRekod(peta[ds]);
+      h += '<button class="cd' + (st ? ' s-' + st : '') + (ds === today ? ' today' : '') + (ds > today ? ' fut' : '') + (ds === S.pilihTarikh ? ' sel' : '') + (rows ? '' : ' ld') + '" data-d="' + ds + '"' + (ds > today ? ' disabled' : '') + ' aria-label="' + d + ' ' + esc(STATUS[st] || 'tiada rekod') + '">' + d + '</button>';
+    }
+    return h + '</div><div class="lg"><span><i class="dot HADIR"></i>Hadir</span><span><i class="dot LEWAT"></i>Lewat</span><span><i class="dot CUTI"></i>Cuti</span><span><i class="dot URUSAN_RASMI"></i>Rasmi</span></div>';
+  }
+  function pilihHari(ds, rows) {
+    Array.prototype.forEach.call(document.querySelectorAll('#cal .cd'), function (c) { c.classList.toggle('sel', c.getAttribute('data-d') === ds); });
+    var el = $('#det'); if (!el) return;
+    var r = null; (rows || []).forEach(function (x) { if (x.DATE === ds) r = x; });
+    var a = ds.split('-'), st = statusRekod(r), tajuk = HARI[wdOf(ds)] + ', ' + (+a[2]) + ' ' + BULAN[+a[1] - 1] + ' ' + a[0] + (hijrah(ds) ? '<small>' + hijrah(ds) + '</small>' : '');
+    if (!r) { el.innerHTML = '<div class="dh"><b>' + tajuk + '</b></div><div class="none">' + ic('info') + 'Tiada rekod kehadiran pada tarikh ini.</div>'; return; }
+    var nota = st === 'LEWAT' && r.LATE_MINUTES ? 'Lewat ' + r.LATE_MINUTES + ' minit daripada waktu mula' : r.CHECK_IN && !r.CHECK_OUT ? 'Belum daftar keluar' : (r.REMARKS || '');
+    el.innerHTML = '<div class="dh"><b>' + tajuk + '</b>' + (st ? '<span class="pill ' + esc(st) + '">' + esc(STATUS[st] || st) + '</span>' : '') + '</div>' +
+      '<div class="stats"><div class="stat"><div class="l">' + ic('masuk') + 'Masuk</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '">' + hm(r.CHECK_IN) + '</div></div>' +
+      '<div class="stat"><div class="l">' + ic('keluar') + 'Keluar</div><div class="v ' + (r.CHECK_OUT ? '' : 'dim') + '">' + hm(r.CHECK_OUT) + '</div></div>' +
+      '<div class="stat"><div class="l">' + ic('clock') + 'Tempoh</div><div class="v ' + (r.CHECK_OUT ? '' : 'dim') + '">' + (tempoh(r.CHECK_IN, r.CHECK_OUT) || '—') + '</div></div></div>' +
+      (nota ? '<div class="sched">' + ic('info') + '<span>' + esc(nota) + '</span></div>' : '');
   }
   function tileHtml(rows) {
     var v = function (x) { return rows ? x : '—'; };
@@ -735,18 +869,6 @@
       '<div class="tile"><div class="l"><i style="background:var(--navy-500)"></i>Purata masuk</div><div class="v">' + v(pf) + '</div></div>' +
       '<div class="tile"><div class="l"><i style="background:#7E22CE"></i>Jumlah jam</div><div class="v">' + v(Math.floor(minit / 60)) + '<small>jam</small></div></div>';
   }
-  function senaraiHtml(rows) {
-    if (!rows.length) return '<div class="empty">' + ic('cal') + '<div>Tiada rekod kehadiran bagi bulan ini.</div></div>';
-    return rows.map(function (r) {
-      var a = String(r.DATE || '').split('-'), wd = a.length === 3 ? new Date(Date.UTC(+a[0], +a[1] - 1, +a[2])).getUTCDay() : 0;
-      var st = r.STATUS || (r.CHECK_IN ? 'HADIR' : '');
-      var nota = st === 'LEWAT' && r.LATE_MINUTES ? 'Lewat ' + r.LATE_MINUTES + ' minit' : r.CHECK_IN && r.CHECK_OUT ? 'Tempoh ' + tempoh(r.CHECK_IN, r.CHECK_OUT) : r.CHECK_IN ? 'Belum daftar keluar' : (r.REMARKS || '');
-      return '<div class="day"><div class="dn"><b>' + (+a[2] || '') + '</b><span>' + HARI_P[wd] + '</span></div>' +
-        '<div class="tt"><div class="r"><span class="' + (r.CHECK_IN ? '' : 'no') + '">' + hm(r.CHECK_IN) + '</span>' + ic('chevR') + '<span class="' + (r.CHECK_OUT ? '' : 'no') + '">' + hm(r.CHECK_OUT) + '</span></div><small>' + esc(nota) + '</small></div>' +
-        (st ? '<span class="pill ' + esc(st) + '">' + esc(STATUS[st] || st) + '</span>' : '') + '</div>';
-    }).join('');
-  }
-
   /* ======================================================================
      PROFIL
      ====================================================================== */
@@ -755,11 +877,15 @@
     var ingat = !!ls.get(K.MYKAD);
     var dv = S.dev || {};
     $('#pg').innerHTML = kepala('<h1 class="pg">Profil</h1><div class="pgsub">Akaun & tetapan aplikasi</div>', 'slim') +
-      '<div class="pg-body"><div class="card prof"><div class="av">' + esc(inisial(u.name)) + '</div><h3>' + esc(u.name) + '</h3><p>' + esc(u.position || '') + '</p><span class="role">' + esc(PERANAN[u.role] || u.role) + '</span></div>' +
+      '<div class="pg-body"><div class="card prof"><div class="av">' + esc(inisial(u.name)) + '</div><h3>' + esc(u.name) + '</h3><p>' + esc(u.position || '') + '</p><span class="role">' + esc(labelPeranan(u)) + '</span></div>' +
       '<div class="sec">Maklumat</div><div class="rows">' +
       baris('card', 'No. MyKad', u.mykad || topeng(ls.get(K.MYKAD)) || '—') +
       baris('phone', 'Peranti ini', [dv.device, dv.os].filter(Boolean).join(' · ') || '—') +
       baris('shield', 'Kaedah daftar', S.bundle.kaedahDaftar === 'QR_GPS' ? 'Imbas kod QR + lokasi GPS' : 'Lokasi GPS (satu ketukan)') +
+      '</div><div class="sec">Paparan</div><div class="rows">' +
+      '<div class="row"><span class="ic">' + ic('moon') + '</span><span class="tx"><b>Tema</b><span id="temaTx">' + temaLabel() + '</span></span><span class="seg" id="seg">' +
+      [['auto', 'Auto'], ['light', 'Cerah'], ['dark', 'Gelap']].map(function (x) { return '<button data-v="' + x[0] + '" class="' + ((ls.get(K.TEMA) || 'auto') === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</span></div>' +
+      '<label class="row"><span class="ic">' + ic('bell') + '</span><span class="tx"><b>Bunyi kejayaan</b><span>Nada pendek selepas daftar berjaya</span></span><span class="sw"><input type="checkbox" id="swBunyi" ' + (ls.get(K.BUNYI) === '0' ? '' : 'checked') + '><i></i></span></label>' +
       '</div><div class="sec">Tetapan</div><div class="rows">' +
       '<label class="row"><span class="ic">' + ic('key') + '</span><span class="tx"><b>Ingat No. MyKad</b><span>Hanya taip PIN pada kali seterusnya</span></span><span class="sw"><input type="checkbox" id="swIngat" ' + (ingat ? 'checked' : '') + '><i></i></span></label>' +
       (pasangTersedia() ? '<button class="row" id="rPasang"><span class="ic">' + ic('download') + '</span><span class="tx"><b>Pasang aplikasi</b><span>Tambah Hadir SKKG ke skrin utama</span></span>' + ic('chevR') + '</button>' : '') +
@@ -773,6 +899,9 @@
       if (this.checked) { ls.set(K.MYKAD, S.mykad || ''); ls.set(K.NAMA, u.name); toast('No. MyKad akan diingat pada telefon ini.'); }
       else { ls.set(K.MYKAD, null); ls.set(K.NAMA, null); toast('No. MyKad tidak lagi diingat.'); }
     };
+    $('#seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; ls.set(K.TEMA, b.getAttribute('data-v')); terapTema();
+      Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); $('#temaTx').textContent = temaLabel(); };
+    $('#swBunyi').onchange = function () { ls.set(K.BUNYI, this.checked ? '1' : '0'); if (this.checked) bunyi(false); };
     var rp = $('#rPasang'); if (rp) rp.onclick = pasang;
     $('#rSegar').onclick = function () { toast('Memuat semula…'); muatSemula().then(function () { if (S.tab === 'profil') toast('Data terkini dimuatkan.'); }); };
     $('#rKeluar').onclick = function () {
@@ -780,6 +909,26 @@
         '<div class="acts"><button class="btn ghost" data-tutup>Batal</button><button class="btn danger" id="yaLK">Log keluar</button></div></div>',
         function (sh) { $('#yaLK', sh).onclick = function () { api('logout').catch(function () {}); S.tab = 'utama'; if (!ls.get(K.MYKAD)) S.mykad = ''; kunci(''); }; });
     };
+  }
+  function temaLabel() { var t = ls.get(K.TEMA) || 'auto'; return t === 'dark' ? 'Gelap sepanjang masa' : t === 'light' ? 'Cerah sepanjang masa' : 'Automatik ikut tetapan telefon'; }
+  function terapTema() {
+    var t = ls.get(K.TEMA) || 'auto', gelap = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', t);
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', gelap ? '#070F22' : '#0F2246');
+  }
+  function bunyi(lewat) {
+    if (ls.get(K.BUNYI) === '0') return;
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      var c = new A(), t0 = c.currentTime;
+      (lewat ? [659.25, 783.99] : [783.99, 1046.5, 1318.51]).forEach(function (f, i) {
+        var o = c.createOscillator(), g = c.createGain(), t = t0 + i * 0.11;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.42);
+      });
+      setTimeout(function () { if (c.close) c.close(); }, 1500);
+    } catch (e) { /* tiada bunyi */ }
   }
   function baris(i, t, s) { return '<div class="row"><span class="ic">' + ic(i) + '</span><span class="tx"><b>' + esc(t) + '</b><span>' + esc(s) + '</span></span></div>'; }
 
@@ -884,6 +1033,8 @@
      MULA
      ====================================================================== */
   function mula() {
+    terapTema();
+    if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', terapTema); } catch (e) { /* pelayar lama */ } }
     sediaPeranti();
     daftarSW();
     var infoP = panggil('info', {}).then(function (r) { S.info = r; return r; }).catch(function () { S.info = null; });

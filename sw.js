@@ -2,7 +2,7 @@
  * Rekod kehadiran SENTIASA memerlukan internet (masa & lokasi disahkan pelayan): permintaan ke
  * script.google.com tidak disentuh oleh service worker ini.
  * Naikkan VERSI setiap kali fail aplikasi dikemas kini supaya telefon mengambil versi baharu. */
-const VERSI = 'hadir-skkg-1.0.0';
+const VERSI = 'hadir-skkg-1.1.0';
 const CANGKERANG = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/config.js', 'js/demo.js', 'js/app.js',
   'icons/crest.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',

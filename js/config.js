@@ -10,8 +10,11 @@ window.HADIR_CONFIG = {
   // Minta PIN semula selepas aplikasi tidak digunakan sekian minit (sama seperti web app)
   REHAT_MINIT: 15,
 
+  // Tarikh Hijrah: laras ±1 hari jika takwim JAKIM berbeza daripada kiraan Umm al-Qura (biasanya 0)
+  HIJRAH_LARAS: 0,
+
   // Zon waktu sekolah (jam paparan disegerakkan dengan masa pelayan)
   ZON_WAKTU: 'Asia/Kuala_Lumpur',
 
-  VERSI: '1.0.0'
+  VERSI: '1.1.0'
 };

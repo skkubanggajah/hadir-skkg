@@ -18,7 +18,10 @@
   function min(t) { var a = String(t).split(':'); return (+a[0]) * 60 + (+a[1]); }
 
   var SEKOLAH = { lat: 5.9581, lng: 100.4389, r: 150 }; // koordinat contoh sahaja
-  var USER = { userId: 'demo01', name: 'Nur Aisyah binti Abdullah', email: '', role: 'GURU', position: 'Guru Akademik Biasa', mykad: '900101-03-****' };
+  var PPM = /[?&]ppm=1/.test(location.search);   // ?ppm=1 : contoh Pembantu Pengurusan Murid
+  var USER = PPM ? { userId: 'demo02', name: 'Siti Hajar binti Ismail', email: '', role: 'GURU', position: 'Pembantu Pengurusan Murid', mykad: '880512-02-****' }
+    : { userId: 'demo01', name: 'Nur Aisyah binti Abdullah', email: '', role: 'GURU', position: 'Guru Akademik Biasa', mykad: '900101-03-****' };
+  var JADUAL = PPM ? { start: '07:00', end: '15:00', shiftName: 'Waktu PPM' } : { start: '07:30', end: '14:30', shiftName: 'Waktu Biasa' };
   var hariIni = null;   // rekod hari ini
   var sejarah = null;
 
@@ -47,7 +50,7 @@
         { settingName: 'GPS_RADIUS_M', value: String(SEKOLAH.r) }, { settingName: 'SCHOOL_NAME', value: 'SEKOLAH KEBANGSAAN KUBANG GAJAH' }
       ],
       myAttendanceToday: hariIni,
-      mySchedule: { working: true, start: '07:30', end: '14:30', grace: 5, shiftName: 'Waktu Biasa', duty: '', holiday: '' },
+      mySchedule: { working: true, start: JADUAL.start, end: JADUAL.end, grace: 5, shiftName: JADUAL.shiftName, duty: '', holiday: '' },
       serverNow: today() + 'T' + nowT(),
       selfieMode: 'TIDAK',
       kaedahDaftar: /[?&]qr=1/.test(location.search) ? 'QR_GPS' : 'GPS',
@@ -62,17 +65,17 @@
     logout: function () { return { ok: true, data: { done: true } }; },
     checkIn: function () {
       if (hariIni) return { ok: false, code: 'DUPLICATE_CHECK_IN', message: 'Anda sudah menandakan kehadiran masuk hari ini.' };
-      var t = nowT(), late = Math.max(0, min(t) - (7 * 60 + 35));
+      var t = nowT(), mula = min(JADUAL.start), late = Math.max(0, min(t) - (mula + 5));
       hariIni = { ATTENDANCE_ID: 'demo-' + Date.now(), DATE: today(), USER_ID: 'demo01', CHECK_IN: t, CHECK_OUT: '', STATUS: late > 0 ? 'LEWAT' : 'HADIR',
-        LATE_MINUTES: late > 0 ? min(t) - (7 * 60 + 30) : 0, SOURCE: 'WEB', DISTANCE_M: 18 };
-      return { ok: true, data: Object.assign({}, hariIni, { schedStart: '07:30', schedEnd: '14:30', shiftName: 'Waktu Biasa', duty: '', deviceSummary: 'Telefon ini (mod demo)', deviceFlags: [] }) };
+        LATE_MINUTES: late > 0 ? min(t) - mula : 0, SOURCE: 'WEB', DISTANCE_M: 18 };
+      return { ok: true, data: Object.assign({}, hariIni, { schedStart: JADUAL.start, schedEnd: JADUAL.end, shiftName: JADUAL.shiftName, duty: '', deviceSummary: 'Telefon ini (mod demo)', deviceFlags: [] }) };
     },
     checkOut: function () {
       if (!hariIni) return { ok: false, code: 'NO_CHECK_IN', message: 'Sila tandakan masuk dahulu sebelum menandakan keluar.' };
       if (hariIni.CHECK_OUT) return { ok: false, code: 'DUPLICATE_CHECK_OUT', message: 'Anda sudah menandakan kehadiran keluar hari ini.' };
       var t = nowT();
-      hariIni.CHECK_OUT = t; hariIni.EARLY_OUT_MINUTES = Math.max(0, 14 * 60 + 30 - min(t));
-      return { ok: true, data: Object.assign({}, hariIni, { schedStart: '07:30', schedEnd: '14:30', deviceSummary: 'Telefon ini (mod demo)', deviceFlags: [] }) };
+      hariIni.CHECK_OUT = t; hariIni.EARLY_OUT_MINUTES = Math.max(0, min(JADUAL.end) - min(t));
+      return { ok: true, data: Object.assign({}, hariIni, { schedStart: JADUAL.start, schedEnd: JADUAL.end, deviceSummary: 'Telefon ini (mod demo)', deviceFlags: [] }) };
     },
     getMyAttendance: function (from, to) {
       var all = jana().slice(); if (hariIni) all.unshift(hariIni);
