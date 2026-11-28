@@ -526,3 +526,12 @@ html[data-theme="dark"] .daydet .dh b small{color:var(--gold-400)}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 @media (max-height:700px){.act{width:184px;height:184px}.act .core{width:158px;height:158px}.actwrap{padding-top:22px}.login{padding-top:calc(var(--safe-t) + 20px)}.brand img{width:88px;height:88px}.keypad button{height:52px}}
+
+/* ------------------------------ v1.1.1: jam muat skrin sempit (tarikh Hijrah tidak terkeluar) ------------------------------ */
+.clock{gap:clamp(10px,3.4vw,16px);padding:14px clamp(12px,3.6vw,16px)}
+.clock .tm{flex:0 0 auto;font-size:clamp(34px,10.6vw,44px)}
+.clock .tm s{font-size:clamp(15px,4.6vw,20px);margin-left:clamp(3px,1.2vw,6px);padding:2px clamp(4px,1.2vw,6px)}
+.clock .dt{flex:1 1 0;padding-left:clamp(10px,3.4vw,16px);overflow:hidden}
+.clock .dt b{font-size:clamp(12.5px,3.6vw,14px)}
+.clock .dt span{font-size:clamp(11px,3.2vw,12.5px);white-space:normal}
+.clock .dt em{font-size:clamp(10.5px,3vw,12px);white-space:normal;letter-spacing:0}
