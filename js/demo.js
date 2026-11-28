@@ -23,7 +23,7 @@
 
   var SEKOLAH = { lat: 5.9581, lng: 100.4389, r: 150 }; // koordinat contoh sahaja
   var PPM = /[?&]ppm=1/.test(location.search);
-  var PERANAN = (location.search.match(/[?&]peranan=([A-Z_]+)/) || [])[1] || (PPM ? 'GURU' : 'SUPER_ADMIN');
+  var PERANAN = (location.search.match(/[?&]peranan=([A-Z_]+)/) || [])[1] || (PPM ? 'PPM' : 'SUPER_ADMIN');
   var STAF = [
     ['u01', 'Nur Aisyah binti Abdullah', 'Guru Akademik Biasa'], ['u02', 'Hasmawati binti Hashim', 'Guru Akademik Biasa'], ['u03', 'Suriani binti Ahmad', 'Guru Akademik Biasa'],
     ['u04', 'Fadzlinda binti Fauzi', 'Guru Akademik Biasa'], ['u05', 'Shiqin binti Salleh', 'Guru Akademik Biasa'], ['u06', 'Muhammad Syauqi bin Zainal', 'Guru Akademik Biasa'],
@@ -32,7 +32,7 @@
     ['u13', 'Siti Hajar binti Ismail', 'Pembantu Pengurusan Murid'], ['u14', 'Rohani binti Mat', 'Penolong Kanan Pentadbiran'],
     ['u15', 'Zarul Hakim bin Zakaria', 'Guru Akademik Biasa'], ['u16', 'Mahfuzah binti Mansor', 'Guru Akademik Biasa'], ['u17', 'Nazri bin Mohd Noor', 'Guru Akademik Biasa'],
     ['u18', 'Lotfi bin Latif', 'Guru Akademik Biasa'], ['u19', 'Azizah binti Aziz', 'Guru Akademik Biasa'], ['u20', 'Zulkifli bin Jamal', 'Guru Akademik Biasa']
-  ].map(function (x) { return { userId: x[0], name: x[1], position: x[2], role: x[0] === 'u14' ? 'PENTADBIR' : 'GURU', status: 'AKTIF' }; });
+  ].map(function (x) { return { userId: x[0], name: x[1], position: x[2], role: x[0] === 'u14' ? 'PENTADBIR' : (/Pembantu Pengurusan Murid/.test(x[2]) ? 'PPM' : 'GURU'), status: 'AKTIF' }; });
   function aku() {
     var u = PPM ? STAF[12] : STAF[0];
     return { userId: u.userId, name: u.name, email: '', role: PERANAN, position: PERANAN === 'SUPER_ADMIN' ? 'Penyelaras Jadual & Relief' : u.position, mykad: PPM ? '880512-02-****' : '900101-03-****' };
@@ -108,7 +108,7 @@
   var NAMA_UBAH = '{}', PADAN_UBAH = '{}';
   var HARI_BM = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'], KOD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
   var SALAM_AR = 'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ';
-  function stafGuru() { return STAF.filter(function (u) { return !/pembantu pengurusan murid|\bppm\b/i.test(u.position); }); }
+  function stafGuru() { return STAF.filter(function (u) { return u.role !== 'PPM' && !/pembantu pengurusan murid|\bppm\b/i.test(u.position); }); }
   function namaAuto(staf) {
     var G = ['EN', 'ENCIK', 'PN', 'PUAN', 'CIK', 'CIKGU', 'CG', 'HJ', 'HAJAH', 'DR', 'USTAZ', 'USTAZAH'], A = ['MOHD', 'MOHAMAD', 'MOHAMMAD', 'MUHAMMAD', 'MUHAMAD', 'MD', 'SITI', 'NUR', 'NOR', 'NURUL', 'AHMAD', 'WAN', 'NIK', 'CHE'], P = ['BIN', 'BINTI', 'BT', 'A/L', 'A/P'];
     var o = {};
@@ -278,11 +278,11 @@
     listUsers: function () { return { ok: true, data: STAF }; },
     getKeberadaanSaya: function () { var me = aku().userId; return { ok: true, data: KEB.filter(function (k) { return k.USER_ID === me; }) }; },
     getKeberadaanSemua: function (from, to) {
-      if (PERANAN === 'GURU') return GAGAL('Anda tidak mempunyai kebenaran.');
+      if (PERANAN === 'GURU' || PERANAN === 'PPM') return GAGAL('Anda tidak mempunyai kebenaran.');
       return { ok: true, data: KEB.filter(function (k) { return k.END_DATE >= from && k.START_DATE <= to; }).map(function (k) { return Object.assign({ NAMA: nama(k.USER_ID) }, k); }) };
     },
     submitKeberadaan: function (p) {
-      var bagiPihak = p.userIds && p.userIds.length, lulus = bagiPihak && PERANAN !== 'GURU';
+      var bagiPihak = p.userIds && p.userIds.length, lulus = bagiPihak && PERANAN !== 'GURU' && PERANAN !== 'PPM';
       var sasaran = bagiPihak ? p.userIds : [aku().userId], g = id();
       sasaran.forEach(function (uid) { KEB.push({ REQUEST_ID: id(), USER_ID: uid, KATEGORI: p.kategori, TYPE: p.jenis, START_DATE: p.mula, END_DATE: p.tamat, MASA_MULA: p.masaMula, MASA_TAMAT: p.masaTamat, CREATED_AT: today() + 'T' + nowT(), REASON: p.butiran, STATUS: lulus ? 'DILULUSKAN' : 'MENUNGGU', DIDAFTAR_OLEH: bagiPihak ? (PERANAN === 'SUPER_ADMIN' ? 'Super Admin' : 'Pentadbir') : '', KUMPULAN_ID: bagiPihak ? g : '' }); });
       return { ok: true, data: { bil: sasaran.length, status: lulus ? 'DILULUSKAN' : 'MENUNGGU' } };
@@ -303,7 +303,7 @@
     luluskanPeranti: function () { perantiLulus = true; return { ok: true, data: {} }; },
     /* v1.3 — relief (salinan ringkas logik Relief.gs untuk pratonton) */
     getRelief: function (t) {
-      if (PERANAN !== 'SUPER_ADMIN' && !(SET.CIRI_RELIEF === 'HIDUP' && PERANAN === 'PENTADBIR')) return GAGAL(PERANAN === 'GURU' ? 'Anda tidak mempunyai kebenaran untuk tindakan ini.' : 'Paparan relief dalam mod percubaan (Super Admin sahaja).', PERANAN === 'GURU' ? 'FORBIDDEN' : 'RALAT');
+      if (PERANAN !== 'SUPER_ADMIN' && !(SET.CIRI_RELIEF === 'HIDUP' && PERANAN === 'PENTADBIR')) return GAGAL(PERANAN === 'GURU' || PERANAN === 'PPM' ? 'Anda tidak mempunyai kebenaran untuk tindakan ini.' : 'Paparan relief dalam mod percubaan (Super Admin sahaja).', PERANAN === 'GURU' || PERANAN === 'PPM' ? 'FORBIDDEN' : 'RALAT');
       if (SET.CIRI_RELIEF === 'MATI') return GAGAL('Ciri relief belum dihidupkan. Hidupkan di Tetapan aplikasi › Suis ciri.');
       var ds = /^\d{4}-\d{2}-\d{2}$/.test(t || '') ? t : t === 'HARI_INI' ? today() : esokKerja(today());
       return { ok: true, data: binaRelief(ds) };

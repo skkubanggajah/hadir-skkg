@@ -28,8 +28,8 @@
   var HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
   var HARI_P = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
   var BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-  var PERANAN = { SUPER_ADMIN: 'Super Admin', PENTADBIR: 'Pentadbir', ADMIN: 'Pembantu Tadbir Operasi', GURU: 'Guru' };
-  /** Guru & PPM berkongsi peranan GURU di pelayan, tetapi dipaparkan berasingan ikut jawatan (jadual ikut Kumpulan Waktu Kerja masing-masing). */
+  var PERANAN = { SUPER_ADMIN: 'Super Admin', PENTADBIR: 'Pentadbir', ADMIN: 'Pembantu Tadbir Operasi', GURU: 'Guru', PPM: 'PPM' };
+  /** v1.5.1: pelayan v4.9 ada peranan PPM sendiri. Pelayan lama: GURU berjawatan PPM masih dipaparkan sebagai PPM (ikut kata kunci jawatan). */
   function labelPeranan(u) {
     if (u && u.role === 'GURU' && padanPpm(u.position)) return 'PPM';
     return PERANAN[u && u.role] || (u && u.role) || '';
