@@ -218,7 +218,7 @@
     });
     L.push(''); L.push('Jumlah relief : *' + tg.length + '*');
     var k = d.dijana, wd = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10))).getUTCDay();
-    L.push(''); L.push('_Dijana oleh SKKG Hadir · ' + m12(k.slice(11, 16)) + ', ' + HARI_BM[wd] + ' ' + k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) + '_');
+    L.push(''); L.push('_Dijana oleh SKKG eHadir · ' + m12(k.slice(11, 16)) + ', ' + HARI_BM[wd] + ' ' + k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) + '_');
     return L.join('\n');
   }
   function hijrahDemo(ds) {
@@ -246,7 +246,7 @@
     var n = []; if (d.ringkasan.menunggu) n.push('⏳ menunggu kelulusan'); if (d.ringkasan.baharu) n.push('🆕 dimaklumkan selepas ' + m12(d.tutup.masa));
     if (n.length) { L.push(''); L.push(n.join(' · ')); }
     var k = d.dijana, w = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10))).getUTCDay();
-    L.push(''); L.push('_Dijana oleh SKKG Hadir · ' + m12(k.slice(11, 16)) + ', ' + HARI_BM[w] + ' ' + k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) + '_');
+    L.push(''); L.push('_Dijana oleh SKKG eHadir · ' + m12(k.slice(11, 16)) + ', ' + HARI_BM[w] + ' ' + k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) + '_');
     return L.join('\n');
   }
 
