@@ -1186,7 +1186,7 @@
      v1.6.0 (pelayan v5.0): E1 SIAPA DI SEKOLAH + MOD KECEMASAN
      Super Admin & Pentadbir sahaja. Dikemas kini setiap minit di skrin Utama.
      ====================================================================== */
-  var KAT_E1 = [['SEKOLAH', 'Di sekolah'], ['KELUAR', 'Keluar'], ['TIADA', 'Tiada'], ['BELUM', 'Belum'], ['BALIK', 'Balik']];
+  var KAT_E1 = [['SEKOLAH', 'Di sekolah'], ['KELUAR', 'Keluar'], ['TIADA', 'Cuti / luar'], ['BELUM', 'Belum'], ['BALIK', 'Balik']];
   function adminSekolah() { var r = peranan(); return r === 'SUPER_ADMIN' || r === 'PENTADBIR'; }
   function lukisE1() {
     var el = $('#e1'); if (!el) return;
