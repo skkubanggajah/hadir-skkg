@@ -489,13 +489,15 @@
       '<div class="hello">' + salamHtml() + '<h2' + gayaNama(u.name, SZ_HELLO) + '>' + esc(u.name) + '</h2></div>' +
       '<div class="clock"><div class="tm" id="jam">' + jamHtml(p) + '</div><div class="dt" id="tkh">' + tarikhHtml(p) + '</div></div>'
     ) +
+      // v1.7.2: Pengumuman → butang daftar → kad masa (Masuk / Keluar / Tempoh berwarna) → Hari ini anda → lain-lain
       '<div class="pg-body">' + '<div id="umumA"></div>' +
-      '<div class="card"><div class="stats">' +
-      '<div class="stat"><div class="l">' + ic('masuk') + 'Masuk</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '">' + hm(r.CHECK_IN) + '</div></div>' +
-      '<div class="stat"><div class="l">' + ic('keluar') + 'Keluar</div><div class="v ' + (r.CHECK_OUT ? '' : 'dim') + '">' + hm(r.CHECK_OUT) + '</div></div>' +
-      '<div class="stat"><div class="l">' + ic('clock') + 'Tempoh</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '" id="tempoh">' + (r.CHECK_IN ? (tempoh(r.CHECK_IN, r.CHECK_OUT || (p.H + ':' + p.M)) || '0j 0m') : '—') + '</div></div>' +
-      '</div>' + jadual + notis + '</div>' + kadReliefSaya() +
-      (kebPenuh ? kadKeb(kebHariIni) : (kebHariIni ? kadKeb(kebHariIni) : '') + aksi) +
+      (kebPenuh ? kadKeb(kebHariIni) : aksi) +
+      '<div class="card statc"><div class="stats">' +
+      '<div class="stat sm"><div class="l">' + ic('masuk') + 'Masuk</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '">' + hm(r.CHECK_IN) + '</div></div>' +
+      '<div class="stat sk"><div class="l">' + ic('keluar') + 'Keluar</div><div class="v ' + (r.CHECK_OUT ? '' : 'dim') + '">' + hm(r.CHECK_OUT) + '</div></div>' +
+      '<div class="stat st"><div class="l">' + ic('clock') + 'Tempoh</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '" id="tempoh">' + (r.CHECK_IN ? (tempoh(r.CHECK_IN, r.CHECK_OUT || (p.H + ':' + p.M)) || '0j 0m') : '—') + '</div></div>' +
+      '</div>' + jadual + notis + '</div>' +
+      (!kebPenuh && kebHariIni ? kadKeb(kebHariIni) : '') + kadReliefSaya() +
       '<div id="umumB"></div><div id="e2"></div><div id="e1"></div>' + mingguSeksyen() + sepandukPasang() +
       '</div>';
 

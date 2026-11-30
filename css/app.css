@@ -1028,3 +1028,32 @@ html[data-theme="dark"] .seg2r button.on{background:#22335A;color:#fff}
 .pres .clg span{display:inline-flex;align-items:center;gap:5px}
 .pres .clg i{width:8px;height:8px;border-radius:50%}
 .pres .clg i.gr{width:14px;height:0;border-radius:0;border-top:1.5px dashed #D92D20}
+
+/* v1.7.2: susunan Utama — butang daftar di bawah pengumuman; masa berwarna */
+#umumA:empty + .actwrap{padding-top:78px}
+.card.statc{margin-top:6px}
+.stat.sm .l,.stat.sm .v:not(.dim){color:#059669}
+.stat.sk .l,.stat.sk .v:not(.dim){color:#C2410C}
+.stat.st .l,.stat.st .v:not(.dim){color:#1D4ED8}
+.stat.sm .l svg,.stat.sk .l svg,.stat.st .l svg{color:inherit}
+.stat.sm::after,.stat.sk::after,.stat.st::after{content:"";display:block;width:26px;height:3px;border-radius:3px;margin:8px auto 0;opacity:.85}
+.stat.sm::after{background:#10B981}.stat.sk::after{background:#F97316}.stat.st::after{background:#3B82F6}
+html[data-theme="dark"] .stat.sm .l,html[data-theme="dark"] .stat.sm .v:not(.dim){color:#34D399}
+html[data-theme="dark"] .stat.sk .l,html[data-theme="dark"] .stat.sk .v:not(.dim){color:#FDBA74}
+html[data-theme="dark"] .stat.st .l,html[data-theme="dark"] .stat.st .v:not(.dim){color:#93C5FD}
+@media (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .stat.sm .l,html:not([data-theme="light"]) .stat.sm .v:not(.dim){color:#34D399}
+html:not([data-theme="light"]) .stat.sk .l,html:not([data-theme="light"]) .stat.sk .v:not(.dim){color:#FDBA74}
+html:not([data-theme="light"]) .stat.st .l,html:not([data-theme="light"]) .stat.st .v:not(.dim){color:#93C5FD}}
+
+/* v1.7.2: pengumuman lebih menonjol — speaker merah-jingga dengan riak & goyang, tajuk "Pengumuman" berkelip */
+.umum .spk{background:linear-gradient(135deg,#FF8A3D,#E5243B);color:#fff;position:relative;box-shadow:0 6px 16px -4px rgba(229,36,59,.6)}
+.umum .spk svg{stroke-width:2.4}
+.umum .spk.bk{animation:spkGoyang 1.8s ease-in-out infinite}
+.umum .spk.bk::before,.umum .spk.bk::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #FF6B4A;animation:spkRiak 1.8s ease-out infinite;pointer-events:none}
+.umum .spk.bk::after{animation-delay:.9s}
+@keyframes spkRiak{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.2);opacity:0}}
+@keyframes spkGoyang{0%,55%,100%{transform:rotate(0) scale(1)}6%{transform:rotate(-16deg) scale(1.12)}12%{transform:rotate(14deg) scale(1.12)}18%{transform:rotate(-11deg) scale(1.1)}24%{transform:rotate(8deg) scale(1.06)}30%{transform:rotate(-4deg) scale(1.03)}36%{transform:rotate(0) scale(1)}}
+.umum .uh b{color:#FFD56B;animation:tajukKelip 1.8s ease-in-out infinite}
+@keyframes tajukKelip{0%,100%{opacity:1;text-shadow:0 0 12px rgba(255,196,77,.75)}50%{opacity:.3;text-shadow:none}}
+@media (prefers-reduced-motion:reduce){.umum .spk.bk,.umum .uh b{animation:none}.umum .spk.bk::before,.umum .spk.bk::after{animation:none;opacity:0}}
