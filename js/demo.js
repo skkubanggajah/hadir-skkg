@@ -39,6 +39,7 @@
   }
   var JADUAL = PPM ? { start: '07:00', end: '15:00', shiftName: 'Waktu PPM' } : { start: '07:30', end: '14:30', shiftName: 'Waktu Biasa' };
 
+  var F3 = /[?&]f3=0/.test(location.search) ? 'MATI' : 'HIDUP';
   var SET = {
     GPS_LAT: String(SEKOLAH.lat), GPS_LNG: String(SEKOLAH.lng), GPS_RADIUS_M: String(SEKOLAH.r), SCHOOL_NAME: 'SEKOLAH KEBANGSAAN KUBANG GAJAH',
     PWA_PENGUMUMAN: 'Majlis persaraan & makan malam: semua guru hadir 8.00 malam di Dewan.',
@@ -55,7 +56,10 @@
     RELIEF_STATUS: '', RELIEF_MAKLUM_GURU: /[?&]maklum=1/.test(location.search) ? 'YA' : 'TIDAK',
     // v1.6 (pelayan v5.0): Fasa 3 pentadbir
     CIRI_KECEMASAN: 'HIDUP', CIRI_LULUS_UTAMA: 'HIDUP', RINGKASAN_AKTIF: 'YA', RINGKASAN_SALURAN: 'KEDUA', RINGKASAN_MASA: '08:15', RINGKASAN_PENERIMA: '',
-    RINGKASAN_STATUS: '', PWA_PENGUMUMAN_SENARAI: ''
+    RINGKASAN_STATUS: '', PWA_PENGUMUMAN_SENARAI: '',
+    // v1.7 (pelayan v5.1): suis ciri baharu (demo: semua Hidup; &f3=0 = semua Mati)
+    CIRI_PENGUMUMAN: 'HIDUP', CIRI_SIAPA: /[?&]siapa=0/.test(location.search) ? 'MATI' : 'HIDUP', CIRI_KEBENARAN_KELUAR: 'HIDUP',
+    CIRI_STATISTIK: F3, CIRI_KALENDAR: F3, CIRI_PDF_BULANAN: F3, CIRI_CAP_JARI: F3, PDF_TTD_1: 'Tandatangan pegawai', PDF_TTD_2: 'Disahkan oleh Guru Besar'
   };
   var hariIni = null, sejarah = null, gerak = [], betul = [], perantiLulus = false;
   var T = today();
@@ -127,6 +131,39 @@
       hadir: s.kiraan.sekolah + s.kiraan.keluar, lewat: lw, cuti: [], luar: s.staf.filter(function (x) { return x.k === 'TIADA'; }).map(function (x) { return { n: x.n, d: x.d }; }),
       belum: s.staf.filter(function (x) { return x.k === 'BELUM'; }).map(function (x) { return { n: x.n }; }), relief: 6, menunggu: MENUNGGU_D.length };
   }
+  /* ---------------- v1.7: statistik, kalendar sekolah, cap jari ---------------- */
+  var PDF_DEMO = 'JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNTk1IDg0Ml0vQ29udGVudHMgNCAwIFIvUmVzb3VyY2VzPDwvRm9udDw8L0YxIDUgMCBSPj4+Pj4+ZW5kb2JqCjQgMCBvYmo8PC9MZW5ndGggMTI3Pj5zdHJlYW0KQlQgL0YxIDE4IFRmIDYwIDc4MCBUZCAoU0tLRyBlSGFkaXIgLSBQREYgYnVsYW5hbiBcKGRlbW9cKSkgVGogMCAtMjggVGQgL0YxIDExIFRmIChQREYgc2ViZW5hciBkaWphbmEgb2xlaCBwZWxheWFuIHY1LjEuKSBUaiBFVAplbmRzdHJlYW0gZW5kb2JqCjUgMCBvYmo8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2E+PmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1MiAwMDAwMCBuIAowMDAwMDAwMTAxIDAwMDAwIG4gCjAwMDAwMDAyMTEgMDAwMDAgbiAKMDAwMDAwMDM4NSAwMDAwMCBuIAp0cmFpbGVyPDwvU2l6ZSA2L1Jvb3QgMSAwIFI+PgpzdGFydHhyZWYKNDQ2CiUlRU9G';
+  var BIO_D = null;
+  try { BIO_D = JSON.parse(localStorage.getItem('hadir_demo_bio') || 'null'); } catch (e) { BIO_D = null; }
+  var BLN_D = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+  function lblB(b) { return BLN_D[+b.slice(5, 7) - 1] + ' ' + b.slice(0, 4); }
+  function bSebelum(b) { var y = +b.slice(0, 4), m = +b.slice(5, 7) - 1; if (!m) { m = 12; y--; } return y + '-' + pad(m); }
+  function ringkasD(b) {
+    var r = jana().filter(function (x) { return x.DATE.slice(0, 7) === b; }), h = r.filter(function (x) { return x.CHECK_IN; }), lw = h.filter(function (x) { return x.STATUS === 'LEWAT'; });
+    var pm = h.length ? Math.round(h.reduce(function (a, x) { return a + min(x.CHECK_IN); }, 0) / h.length) : 0;
+    return { hadir: h.length, lewat: lw.length, ketepatan: h.length ? Math.round(100 * (h.length - lw.length) / h.length) : 0, purataMasuk: h.length ? pad(Math.floor(pm / 60)) + ':' + pad(pm % 60) : '', cuti: r.filter(function (x) { return x.STATUS === 'CUTI'; }).length };
+  }
+  function statD(b) {
+    var h = jana().filter(function (x) { return x.DATE.slice(0, 7) === b && x.CHECK_IN; }).sort(function (a, z) { return a.DATE.localeCompare(z.DATE); });
+    return { bulan: b, label: lblB(b), labelLalu: lblB(bSebelum(b)), ini: ringkasD(b), lalu: ringkasD(bSebelum(b)),
+      harian: h.map(function (x) { return { t: x.DATE, m: min(x.CHECK_IN), mula: JADUAL.start, l: x.STATUS === 'LEWAT' ? 1 : 0 }; }),
+      relief: 3, keluar: gerak.length + 2, mulaSekolah: JADUAL.start, pdf: SET.CIRI_PDF_BULANAN === 'HIDUP' };
+  }
+  var ACARA_D = (function () {
+    var b = today().slice(0, 7), n = tambah(b + '-01', 40).slice(0, 7);
+    return [{ id: 'ac1', mula: b + '-12', tamat: b + '-12', tajuk: 'Mesyuarat Guru Bil. 4', jenis: 'Mesyuarat', oleh: 'Super Admin' },
+      { id: 'ac2', mula: b + '-18', tamat: b + '-19', tajuk: 'Hari Sukan Sekolah', jenis: 'Program sekolah', oleh: 'Super Admin' },
+      { id: 'ac3', mula: n + '-05', tamat: n + '-07', tajuk: 'Peperiksaan Akhir Tahun', jenis: 'Peperiksaan', oleh: 'Super Admin' }];
+  })();
+  var CUTI_D = (function () { var b = today().slice(0, 7), o = {}; o[b + '-25'] = { n: 'Cuti Umum (contoh)', j: 'Cuti umum' }; return o; })();
+  function kalD(b) {
+    var y = +b.slice(0, 4), m = +b.slice(5, 7), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), hari = [];
+    var ac = ACARA_D.filter(function (a) { return a.mula.slice(0, 7) <= b && a.tamat.slice(0, 7) >= b; }).sort(function (a, z) { return a.mula.localeCompare(z.mula); });
+    for (var d = 1; d <= n; d++) { var ds = b + '-' + pad(d), cu = CUTI_D[ds] || null;
+      ac.forEach(function (a) { if (/^Cuti/.test(a.jenis) && a.mula <= ds && a.tamat >= ds) cu = { n: a.tajuk, j: a.jenis }; });
+      hari.push({ t: ds, kerja: kerja(ds) && !cu, cuti: cu, acara: ac.filter(function (a) { return !/^Cuti/.test(a.jenis) && a.mula <= ds && a.tamat >= ds; }).map(function (a) { return a.id; }) }); }
+    return { bulan: b, label: lblB(b), hari: hari, acara: ac.filter(function (a) { return !/^Cuti/.test(a.jenis); }), jenis: ['Program sekolah', 'Mesyuarat', 'Peperiksaan', 'Cuti sekolah', 'Cuti umum'], boleh: adminD() };
+  }
   function nama(uid) { var u = STAF.filter(function (x) { return x.userId === uid; })[0]; return u ? u.name : uid; }
 
   function jana() {
@@ -153,8 +190,9 @@
       serverNow: today() + 'T' + nowT(), selfieMode: 'TIDAK',
       kaedahDaftar: /[?&]qr=1/.test(location.search) ? 'QR_GPS' : 'GPS',
       gpsKetepatanMaks: 100, gpsJejari: SEKOLAH.r, unreadNotifications: 0,
-      versiPelayan: '2026-11-v5.0', pentadbir: PENTADBIR_D,
-      siapa: adminD() ? siapaD() : undefined, menunggu: adminD() && SET.CIRI_LULUS_UTAMA !== 'MATI' ? menungguD() : undefined
+      versiPelayan: '2026-11-v5.1', pentadbir: SET.CIRI_KEBENARAN_KELUAR === 'MATI' ? [] : PENTADBIR_D,
+      kecemasan: adminD() && SET.CIRI_SIAPA === 'MATI' && SET.CIRI_KECEMASAN !== 'MATI' ? { aktif: !!KEC, id: KEC && KEC.id, mula: KEC && KEC.mula } : undefined,
+      siapa: adminD() && SET.CIRI_SIAPA !== 'MATI' ? siapaD() : undefined, menunggu: adminD() && SET.CIRI_LULUS_UTAMA !== 'MATI' ? menungguD() : undefined
     };
   }
   /* ---------------- v1.3: relief (pratonton; logik sebenar di Relief.gs) ---------------- */
@@ -342,7 +380,7 @@
     },
     decideLeaveRequest: function (rid, keputusan) { var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0]; if (!k) return GAGAL('Permohonan tidak ditemui.'); k.STATUS = keputusan; return { ok: true, data: [] }; },
     getMyMovement: function (from, to) { return { ok: true, data: gerak.filter(function (m) { return m.DATE >= from && m.DATE <= to; }) }; },
-    recordMovementOut: function (tujuan, dest, jenis, cat, lok, keb) { if (gerak.some(function (m) { return !m.TIME_IN; })) return GAGAL('Anda masih di luar. Tekan Kembali dahulu.', 'ALREADY_OUT'); var pb = PENTADBIR_D.filter(function (x) { return x.id === keb; })[0]; if (!pb) return GAGAL('Pilih Pentadbir yang memberi kebenaran keluar.'); var m = { MOVEMENT_ID: id(), DATE: today(), TIME_OUT: nowT(), PURPOSE: tujuan, DESTINATION: dest, TIME_IN: '', KEBENARAN_ID: pb.id, KEBENARAN_NAMA: pb.n + ' (' + pb.j + ')' }; gerak.push(m); return { ok: true, data: m }; },
+    recordMovementOut: function (tujuan, dest, jenis, cat, lok, keb) { if (gerak.some(function (m) { return !m.TIME_IN; })) return GAGAL('Anda masih di luar. Tekan Kembali dahulu.', 'ALREADY_OUT'); var pb = PENTADBIR_D.filter(function (x) { return x.id === keb; })[0]; if (!pb && SET.CIRI_KEBENARAN_KELUAR !== 'MATI') return GAGAL('Pilih Pentadbir yang memberi kebenaran keluar.'); pb = pb || { id: '', n: '', j: '' }; var m = { MOVEMENT_ID: id(), DATE: today(), TIME_OUT: nowT(), PURPOSE: tujuan, DESTINATION: dest, TIME_IN: '', KEBENARAN_ID: pb.id, KEBENARAN_NAMA: pb.id ? pb.n + ' (' + pb.j + ')' : '' }; gerak.push(m); return { ok: true, data: m }; },
     recordMovementIn: function () { var m = gerak.filter(function (x) { return !x.TIME_IN; })[0]; if (!m) return GAGAL('Tiada rekod keluar yang terbuka.'); m.TIME_IN = nowT(); return { ok: true, data: { timeIn: m.TIME_IN } }; },
     /* v1.6 (pelayan v5.0) */
     getSiapaDiSekolah: function () { return adminD() ? { ok: true, data: siapaD() } : GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); },
@@ -350,6 +388,16 @@
     mulaKecemasan: function (cat) { if (!adminD()) return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); if (!KEC) { var p = parts(new Date()); KEC = { id: id(), mula: p.hour + ':' + p.minute, oleh: aku().name, catatan: cat || '' }; TANDA = {}; } return { ok: true, data: kecD() }; },
     tandaSelamat: function (kid, ids, sel) { if (!KEC || KEC.id !== kid) return GAGAL('Mod kecemasan ini telah tamat. Muat semula skrin.'); var p = parts(new Date()); (ids || []).forEach(function (u) { TANDA[u] = { s: sel !== false, t: p.hour + ':' + p.minute }; }); return { ok: true, data: kecD() }; },
     tamatKecemasan: function (kid) { var d = kecD(); if (!KEC || KEC.id !== kid) return GAGAL('Mod kecemasan ini telah tamat.'); KEC = null; return { ok: true, data: { aktif: false, ringkasan: d.selamat + '/' + d.jumlah + ' selamat; ' + d.luar.length + ' di luar kawasan; ' + d.tiada + ' cuti/tiada' } }; },
+    /* v1.7 (pelayan v5.1) */
+    getStatistikSaya: function (b) { if (SET.CIRI_STATISTIK !== 'HIDUP') return GAGAL('Ciri ini dimatikan oleh Super Admin.'); b = /^\d{4}-\d{2}$/.test(b || '') ? b : today().slice(0, 7); return { ok: true, data: statD(b) }; },
+    getKalendarSekolah: function (b) { if (SET.CIRI_KALENDAR !== 'HIDUP') return GAGAL('Ciri ini dimatikan oleh Super Admin.'); b = /^\d{4}-\d{2}$/.test(b || '') ? b : today().slice(0, 7); return { ok: true, data: kalD(b) }; },
+    simpanAcara: function (a) { if (!adminD()) return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); a = a || {}; if (!String(a.tajuk || '').trim()) return GAGAL('Sila isi nama acara.'); if (!a.mula) return GAGAL('Pilih tarikh mula.'); if (a.tamat && a.tamat < a.mula) return GAGAL('Tarikh tamat mesti selepas tarikh mula.');
+      ACARA_D.push({ id: id(), mula: a.mula, tamat: a.tamat || a.mula, tajuk: String(a.tajuk).trim().slice(0, 80), jenis: a.jenis || 'Program sekolah', oleh: aku().name }); return { ok: true, data: { ok: true } }; },
+    padamAcara: function (aid) { if (!adminD()) return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); var i = ACARA_D.findIndex(function (x) { return x.id === aid; }); if (i === -1) return GAGAL('Acara tidak ditemui.'); ACARA_D.splice(i, 1); return { ok: true, data: true }; },
+    getPdfBulananSaya: function (b) { if (SET.CIRI_PDF_BULANAN !== 'HIDUP') return GAGAL('Ciri ini dimatikan oleh Super Admin.'); return { ok: true, data: { nama: 'Kehadiran_' + aku().name.split(' ')[0] + '_' + (b || today().slice(0, 7)) + '.pdf', mime: 'application/pdf', b64: PDF_DEMO } }; },
+    daftarCapJari: function (dev, label) { if (SET.CIRI_CAP_JARI !== 'HIDUP') return GAGAL('Ciri ini dimatikan oleh Super Admin.'); if (!/^pwa-[A-Za-z0-9_-]{6,64}$/.test(dev || '')) return GAGAL('Peranti tidak sah.'); BIO_D = { bioId: id(), rahsia: 'demo' + id() + id(), dev: dev, label: label }; try { localStorage.setItem('hadir_demo_bio', JSON.stringify(BIO_D)); } catch (e) {} return { ok: true, data: { bioId: BIO_D.bioId, rahsia: BIO_D.rahsia } }; },
+    senaraiCapJari: function () { return { ok: true, data: BIO_D ? [{ bioId: BIO_D.bioId, label: BIO_D.label, dicipta: today() }] : [] }; },
+    batalCapJari: function (bid) { if (BIO_D && BIO_D.bioId === bid) { BIO_D = null; try { localStorage.removeItem('hadir_demo_bio'); } catch (e) {} } return { ok: true, data: true }; },
     getMenungguKelulusan: function () { return adminD() ? { ok: true, data: menungguD() } : GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); },
     putuskanPermohonan: function (jenis, rid, kep) { var i = MENUNGGU_D.findIndex(function (x) { return x.id === rid; }); if (i === -1) return GAGAL('Permohonan ini telah diputuskan.'); MENUNGGU_D.splice(i, 1); var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0]; if (k) k.STATUS = kep; return { ok: true, data: menungguD() }; },
     getRingkasanHarian: function () {
@@ -455,6 +503,7 @@
             if (String(d.pin) !== '123456') return res({ ok: false, mesej: 'No. MyKad atau PIN tidak sah. Baki cubaan: 4. (Demo: PIN 123456)' });
             return res({ ok: true, token: 'demo-token', nama: aku().name });
           }
+          if (op === 'bio') { if (!BIO_D || BIO_D.bioId !== d.bioId || BIO_D.rahsia !== d.rahsia) return res({ ok: false, kod: 'BIO_TIADA', mesej: 'Cap jari / Face ID untuk telefon ini tidak lagi berdaftar. Masukkan PIN.' }); if (SET.CIRI_CAP_JARI !== 'HIDUP') return res({ ok: false, kod: 'BIO_MATI', mesej: 'Log masuk cap jari dimatikan oleh Super Admin. Masukkan PIN.' }); return res({ ok: true, token: 'demo-token', nama: aku().name, bio: true }); }
           if (op === 'api') { var f = fns[d.fn]; return res(f ? f.apply(null, d.args || []) : GAGAL('Tindakan tidak disokong dalam mod demo.', 'TIDAK_DIKENALI')); }
           res({ ok: false, mesej: 'Permintaan tidak sah.' });
         }, op === 'api' && /check/.test(d.fn) ? 900 : 350);
