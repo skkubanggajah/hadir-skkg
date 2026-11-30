@@ -1050,7 +1050,7 @@
   /* ======================================================================
      v1.6.0 (pelayan v5.0): PENGUMUMAN BERBILANG
      Satu kad gaya "Penting" (biru-emas). Ikon speaker berkelip selagi ada pengumuman
-     belum dibaca; Faham → jalur ringkas di bawah butang daftar. Status dibaca disimpan
+     belum dibaca; Maklum → kad kekal tanpa butang (v1.6.1). Status dibaca disimpan
      pada telefon ini (id → versi); pengumuman disunting muncul semula sebagai BARU.
      ====================================================================== */
   function hashTeks(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -1088,15 +1088,14 @@
         var meta = [x.oleh ? esc(x.oleh) : '', x.masa ? esc(bilaUmum(x.masa)) : '', x.tamat ? 'hingga ' + esc(x.tamat.slice(8, 10) + '/' + x.tamat.slice(5, 7)) : ''].filter(Boolean).join(' · ');
         return '<div class="ui">' + (banyak ? '<span class="n">' + (i + 1) + '</span>' : '') + '<div class="ut"><p>' + esc(x.teks) + (idB[x.id] ? '<em>BARU</em>' : '') + '</p>' + (meta ? '<span>' + meta + '</span>' : '') + '</div></div>';
       }).join('') +
-      '<button class="btn block ' + (baru.length ? 'gold' : 'ghost2') + ' sm" id="umumOk">' + (baru.length ? 'Faham' : 'Tutup') + '</button></section>';
+      (baru.length ? '<button class="btn block gold sm" id="umumOk">Maklum</button>' : '') + '</section>';   // v1.6.1: selepas Maklum, kad kekal tanpa butang
   }
   function lukisUmum() {
     var a = $('#umumA'), b = $('#umumB'); if (!a || !b) return;
     var sen = senaraiUmum(), baru = umumBaharu(sen);
-    a.innerHTML = sen.length && baru.length ? htmlUmum(sen, baru, true) : '';
-    b.innerHTML = sen.length && !baru.length ? htmlUmum(sen, [], !!S.umumBuka) : '';
-    var ok = $('#umumOk'); if (ok) ok.onclick = function () { vibrate(15); tandaUmumDibaca(sen); S.umumBuka = false; lukisUmum(); };
-    var s = $('#umumS'); if (s) s.onclick = function () { S.umumBuka = true; lukisUmum(); };
+    a.innerHTML = sen.length ? htmlUmum(sen, baru, true) : '';   // v1.6.1: kad sentiasa dipapar selagi pengumuman aktif
+    b.innerHTML = '';
+    var ok = $('#umumOk'); if (ok) ok.onclick = function () { vibrate(15); tandaUmumDibaca(sen); lukisUmum(); };
   }
   function kadPengumuman() { return ''; } // v1.6: diganti #umumA / #umumB (lukisUmum)
 
