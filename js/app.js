@@ -19,11 +19,12 @@
   var REHAT_MS = (Number(C.REHAT_MINIT) || 15) * 60000;
   var JAM_TOKEN = 8;
 
-  var K = { MYKAD: 'hadir_mykad', NAMA: 'hadir_nama', TOKEN: 'hadir_token', AKTIF: 'hadir_aktif', DEV: 'hadir_dev_id', PASANG: 'hadir_pasang_tutup', TEMA: 'hadir_tema', BUNYI: 'hadir_bunyi' };
+  var K = { MYKAD: 'hadir_mykad', NAMA: 'hadir_nama', TOKEN: 'hadir_token', AKTIF: 'hadir_aktif', DEV: 'hadir_dev_id', PASANG: 'hadir_pasang_tutup', TEMA: 'hadir_tema', BUNYI: 'hadir_bunyi', UMUM: 'hadir_umum_dibaca' };
   var S = {
     token: null, bundle: null, set: {}, info: null, tab: 'utama', mykad: '', pin: '', ingat: true,
     gps: null, gpsWatch: null, gpsPerm: 'prompt', offset: 0, bulan: null, rekod: {}, installEvt: null,
-    dev: null, flow: null, cam: null, tick: null, minggu: null, pilihTarikh: null
+    dev: null, flow: null, cam: null, tick: null, minggu: null, pilihTarikh: null,
+    tangguh: {}, e1Tm: null, kec: null, kecTm: null, umumBuka: false   // v1.6
   };
   var HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
   var HARI_P = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
@@ -172,6 +173,12 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8.1 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a4 4 0 0 1-2.8-2.8l.9-1-1-2z"/>',
     swap: '<path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/>',
+    speaker: '<path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+    list: '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
   };
   function ic(n, cls) { return '<svg class="i ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
@@ -427,7 +434,7 @@
     var pgx = $('#pg'); if (pgx) pgx.onclick = null;
     var tn = t === 'tetapan' ? 'profil' : t;
     Array.prototype.forEach.call(app.querySelectorAll('.nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === tn); });
-    hentiJam(); if (t !== 'utama') hentiGps();
+    hentiJam(); if (t !== 'utama') { hentiGps(); hentiE1(); }
     if (t === 'utama') lukisUtama(); else if (t === 'rekod') lukisRekod(); else if (t === 'keb') lukisKeb(); else if (t === 'relief') lukisRelief(); else if (t === 'tetapan') lukisTetapan(); else lukisProfil();
     window.scrollTo(0, 0);
     var pg = $('#pg'); if (pg) { pg.classList.remove('enter'); void pg.offsetWidth; pg.classList.add('enter'); setTimeout(function () { pg.classList.remove('enter'); }, 600); }
@@ -479,17 +486,20 @@
       '<div class="hello">' + salamHtml() + '<h2' + gayaNama(u.name, SZ_HELLO) + '>' + esc(u.name) + '</h2></div>' +
       '<div class="clock"><div class="tm" id="jam">' + jamHtml(p) + '</div><div class="dt" id="tkh">' + tarikhHtml(p) + '</div></div>'
     ) +
-      '<div class="pg-body">' +
+      '<div class="pg-body">' + '<div id="umumA"></div>' +
       '<div class="card"><div class="stats">' +
       '<div class="stat"><div class="l">' + ic('masuk') + 'Masuk</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '">' + hm(r.CHECK_IN) + '</div></div>' +
       '<div class="stat"><div class="l">' + ic('keluar') + 'Keluar</div><div class="v ' + (r.CHECK_OUT ? '' : 'dim') + '">' + hm(r.CHECK_OUT) + '</div></div>' +
       '<div class="stat"><div class="l">' + ic('clock') + 'Tempoh</div><div class="v ' + (r.CHECK_IN ? '' : 'dim') + '" id="tempoh">' + (r.CHECK_IN ? (tempoh(r.CHECK_IN, r.CHECK_OUT || (p.H + ':' + p.M)) || '0j 0m') : '—') + '</div></div>' +
-      '</div>' + jadual + notis + '</div>' + kadPengumuman() + kadReliefSaya() +
-      (kebPenuh ? kadKeb(kebHariIni) : (kebHariIni ? kadKeb(kebHariIni) : '') + aksi) + mingguSeksyen() + sepandukPasang() +
+      '</div>' + jadual + notis + '</div>' + kadReliefSaya() +
+      (kebPenuh ? kadKeb(kebHariIni) : (kebHariIni ? kadKeb(kebHariIni) : '') + aksi) +
+      '<div id="umumB"></div><div id="e2"></div><div id="e1"></div>' + mingguSeksyen() + sepandukPasang() +
       '</div>';
 
     var act = $('#act'); if (act && st !== 'SELESAI') act.onclick = function () { mulaDaftar(st); };
     var kr = $('#keRekod'); if (kr) kr.onclick = function () { pergi('rekod'); };
+    lukisUmum(); lukisE2(); lukisE1(); mulaE1();   // v1.6
+    var e2 = $('#e2'); if (e2) e2.onclick = klikE2;
     muatMinggu();
     ikatPasang();
     mulaJam();
@@ -1037,9 +1047,370 @@
     return '<div class="kebcard ' + (cuti ? 'cuti' : '') + '"><div class="ic">' + ic(cuti ? 'cal' : 'brief') + '</div><div><small>HARI INI ANDA</small><b>' + esc(r.TYPE) + ' · Diluluskan</b>' +
       '<span>' + (cuti ? '' : esc(r.REASON || '') + '<br>') + esc(masaKeb(r)) + (penuh ? ' · Tidak perlu daftar masuk' : ' · Daftar masuk seperti biasa selepas kembali') + '</span></div></div>';
   }
-  function kadPengumuman() {
-    var t = tetapan('PWA_PENGUMUMAN', '');
-    return t ? '<div class="ann">' + ic('bell') + '<div><b>Pengumuman</b><span>' + esc(t) + '</span></div></div>' : '';
+  /* ======================================================================
+     v1.6.0 (pelayan v5.0): PENGUMUMAN BERBILANG
+     Satu kad gaya "Penting" (biru-emas). Ikon speaker berkelip selagi ada pengumuman
+     belum dibaca; Faham → jalur ringkas di bawah butang daftar. Status dibaca disimpan
+     pada telefon ini (id → versi); pengumuman disunting muncul semula sebagai BARU.
+     ====================================================================== */
+  function hashTeks(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function senaraiUmum() {
+    var hari = parts(kini()).ds, s = [];
+    if (S.set && ('PWA_PENGUMUMAN_SENARAI' in S.set)) {
+      try { s = JSON.parse(tetapan('PWA_PENGUMUMAN_SENARAI', '') || '[]'); } catch (e) { s = []; }
+      if (!Array.isArray(s)) s = [];
+      return s.filter(function (x) { return x && x.id && x.teks && (!x.tamat || x.tamat >= hari); })
+        .sort(function (a, b) { return String(b.v || b.masa).localeCompare(String(a.v || a.masa)); });
+    }
+    var t = tetapan('PWA_PENGUMUMAN', '');                       // pelayan ≤ v4.9: satu pengumuman
+    return t ? [{ id: 'lama', teks: t, v: 'h' + hashTeks(t) }] : [];
+  }
+  function umumDibaca() { try { return JSON.parse(ls.get(K.UMUM) || '{}') || {}; } catch (e) { return {}; } }
+  function umumBaharu(sen) { var d = umumDibaca(); return sen.filter(function (x) { return d[x.id] !== x.v; }); }
+  function tandaUmumDibaca(sen) { var d = {}; sen.forEach(function (x) { d[x.id] = x.v; }); ls.set(K.UMUM, JSON.stringify(d)); }
+  function bilaUmum(iso) {
+    var ds = String(iso || '').slice(0, 10), hari = parts(kini()).ds;
+    if (!ds) return '';
+    if (ds === hari) return 'hari ini ' + masa12(String(iso).slice(11, 16));
+    if (ds === tarikhTambah(hari, -1)) return 'semalam';
+    return ds.slice(8, 10) + '/' + ds.slice(5, 7);
+  }
+  function htmlUmum(sen, baru, penuh) {
+    if (!penuh) {
+      return '<button class="umumS" id="umumS"><span class="spk">' + ic('speaker') + '</span><span class="tx">' +
+        (sen.length === 1 ? esc(sen[0].teks) : '<b>' + sen.length + ' pengumuman aktif</b>') + '</span><span class="lk">Lihat</span></button>';
+    }
+    var idB = {}; baru.forEach(function (x) { idB[x.id] = 1; });
+    var banyak = sen.length > 1;
+    return '<section class="umum" aria-label="Pengumuman"><div class="uh"><span class="spk' + (baru.length ? ' bk' : '') + '">' + ic('speaker') + '</span><b>Pengumuman</b>' +
+      (banyak ? '<small>' + sen.length + ' aktif</small>' : '') + '</div>' +
+      sen.map(function (x, i) {
+        var meta = [x.oleh ? esc(x.oleh) : '', x.masa ? esc(bilaUmum(x.masa)) : '', x.tamat ? 'hingga ' + esc(x.tamat.slice(8, 10) + '/' + x.tamat.slice(5, 7)) : ''].filter(Boolean).join(' · ');
+        return '<div class="ui">' + (banyak ? '<span class="n">' + (i + 1) + '</span>' : '') + '<div class="ut"><p>' + esc(x.teks) + (idB[x.id] ? '<em>BARU</em>' : '') + '</p>' + (meta ? '<span>' + meta + '</span>' : '') + '</div></div>';
+      }).join('') +
+      '<button class="btn block ' + (baru.length ? 'gold' : 'ghost2') + ' sm" id="umumOk">' + (baru.length ? 'Faham' : 'Tutup') + '</button></section>';
+  }
+  function lukisUmum() {
+    var a = $('#umumA'), b = $('#umumB'); if (!a || !b) return;
+    var sen = senaraiUmum(), baru = umumBaharu(sen);
+    a.innerHTML = sen.length && baru.length ? htmlUmum(sen, baru, true) : '';
+    b.innerHTML = sen.length && !baru.length ? htmlUmum(sen, [], !!S.umumBuka) : '';
+    var ok = $('#umumOk'); if (ok) ok.onclick = function () { vibrate(15); tandaUmumDibaca(sen); S.umumBuka = false; lukisUmum(); };
+    var s = $('#umumS'); if (s) s.onclick = function () { S.umumBuka = true; lukisUmum(); };
+  }
+  function kadPengumuman() { return ''; } // v1.6: diganti #umumA / #umumB (lukisUmum)
+
+  /* ======================================================================
+     v1.6.0 (pelayan v5.0): E2 LULUS SATU KETUKAN (Batal 5 saat)
+     Keputusan hanya dihantar ke pelayan selepas 5 saat. Aplikasi ditutup /
+     disembunyikan dalam tempoh itu → dihantar serta-merta.
+     ====================================================================== */
+  var LBL_E2 = { CUTI: ['c', 'CUTI'], LUAR: ['k', 'LUAR'], PEMBETULAN: ['p', 'PEMBETULAN'] };
+  function bolehE2() { return !!(S.bundle && S.bundle.menunggu) && ciri('CIRI_LULUS_UTAMA', 'HIDUP') !== 'MATI'; }
+  function cariE2(id) { return ((S.bundle && S.bundle.menunggu && S.bundle.menunggu.senarai) || []).filter(function (x) { return x.id === id; })[0]; }
+  function barisE2(x) {
+    var tg = S.tangguh[x.id], l = LBL_E2[x.label] || LBL_E2.CUTI, tolak = tg && tg.kep === 'DITOLAK';
+    if (tg) {
+      return '<div class="lu done' + (tolak ? ' no' : '') + '"><div class="av">' + esc(inisial(x.nama)) + '</div><div class="tx"><b>' + esc(x.nama) + '</b><span class="st">' +
+        ic(tolak ? 'x' : 'check') + (tolak ? 'Ditolak' : 'Diluluskan') + ' · ' + esc(x.ringkas) + '</span></div>' +
+        '<button class="undo" data-batal="' + esc(x.id) + '"' + (tg.dihantar ? ' disabled' : '') + '>' + (tg.dihantar ? 'Menghantar…' : 'Batal · <span data-n="' + esc(x.id) + '">' + tg.n + '</span>') + '</button></div>';
+    }
+    return '<div class="lu"><div class="av">' + esc(inisial(x.nama)) + '</div><button class="tx" data-info="' + esc(x.id) + '"><b>' + esc(x.nama) + '</b><span><em class="' + l[0] + '">' + l[1] + '</em>' + esc(x.ringkas) + '</span></button>' +
+      '<button class="tak" data-k="DITOLAK" data-id="' + esc(x.id) + '" aria-label="Tolak permohonan ' + esc(x.nama) + '">' + ic('x') + '</button>' +
+      '<button class="ya" data-k="DILULUSKAN" data-id="' + esc(x.id) + '" aria-label="Lulus permohonan ' + esc(x.nama) + '">' + ic('check') + '</button></div>';
+  }
+  function notaGb() {
+    var m = S.bundle.menunggu;
+    return m.gb && !m.sayaGb && (m.senarai || []).some(function (x) { return x.jenis === 'CUTI'; })
+      ? '<div class="e2n">' + ic('info') + '<span>Pelulus utama cuti: <b>' + esc(m.gb.n) + '</b> (' + esc(m.gb.j) + '). Kelulusan anda direkod <b>bagi pihak Guru Besar</b>.</span></div>' : '';
+  }
+  function lukisE2() {
+    var el = $('#e2'); if (!el) return;
+    if (!bolehE2() || !(S.bundle.menunggu.senarai || []).length) { el.innerHTML = ''; return; }
+    var m = S.bundle.menunggu;
+    el.innerHTML = '<div class="f3sec"><span>Menunggu kelulusan<span class="cnt">' + m.jumlah + '</span></span>' +
+      (m.jumlah > 3 ? '<button id="e2Semua">Semua ' + ic('chevR') + '</button>' : '') + '</div>' +
+      '<div class="lulus">' + m.senarai.slice(0, 3).map(barisE2).join('') + '</div>' + notaGb();
+    var s = $('#e2Semua'); if (s) s.onclick = function () { lembaranE2(); };
+  }
+  function lukisE2Semua() {
+    lukisE2();
+    var sh = $('#e2Sh'); if (!sh) return;
+    var sen = (S.bundle.menunggu && S.bundle.menunggu.senarai) || [];
+    sh.innerHTML = sen.length ? sen.map(barisE2).join('') : '<div class="empty">' + ic('check') + '<div>Tiada permohonan menunggu.</div></div>';
+  }
+  function klikE2(e) {
+    var b = e.target.closest('[data-k][data-id]'); if (b) { mulaTangguh(b.getAttribute('data-id'), b.getAttribute('data-k')); return; }
+    b = e.target.closest('[data-batal]'); if (b) { batalTangguh(b.getAttribute('data-batal')); return; }
+    b = e.target.closest('[data-info]'); if (b) infoE2(b.getAttribute('data-info'));
+  }
+  function lembaranE2() {
+    lembaran('Menunggu kelulusan', '<div class="lulus flat" id="e2Sh"></div>' + notaGb(), function (ov) { $('#e2Sh', ov).onclick = klikE2; lukisE2Semua(); });
+  }
+  function infoE2(id) {
+    var x = cariE2(id); if (!x) return;
+    var l = LBL_E2[x.label] || LBL_E2.CUTI;
+    lembaran(x.nama, '<div class="e2i"><em class="lb2 ' + l[0] + '">' + l[1] + '</em><p class="big">' + esc(x.ringkas) + '</p>' +
+      (x.sebab ? '<p>' + esc(x.sebab) + '</p>' : '') + '<p class="mut">Dihantar ' + esc(bilaUmum(x.dicipta)) + '</p></div>' + notaGb() +
+      '<div class="row2 e2a"><button class="btn danger" data-k="DITOLAK">' + ic('x') + 'Tolak</button><button class="btn" data-k="DILULUSKAN">' + ic('check') + 'Lulus</button></div>', function (ov) {
+        ov.querySelector('.e2a').onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; tutupSemua(); mulaTangguh(id, b.getAttribute('data-k')); };
+      });
+  }
+  function mulaTangguh(id, kep) {
+    var x = cariE2(id); if (!x || S.tangguh[id]) return;
+    vibrate(15);
+    var tg = S.tangguh[id] = { kep: kep, jenis: x.jenis, n: 5 };
+    tg.iv = setInterval(function () {
+      tg.n--;
+      [].forEach.call(document.querySelectorAll('[data-n="' + id + '"]'), function (z) { z.textContent = tg.n; });
+      if (tg.n <= 0) hantarTangguh(id);
+    }, 1000);
+    lukisE2Semua();
+  }
+  function batalTangguh(id) { var tg = S.tangguh[id]; if (!tg || tg.dihantar) return; clearInterval(tg.iv); delete S.tangguh[id]; lukisE2Semua(); }
+  function hantarTangguh(id) {
+    var tg = S.tangguh[id]; if (!tg || tg.dihantar) return;
+    clearInterval(tg.iv); tg.dihantar = true; lukisE2Semua();
+    api('putuskanPermohonan', tg.jenis, id, tg.kep).then(function (r) {
+      delete S.tangguh[id];
+      if (!r.ok) { toast(r.message); muatE2(); return; }
+      S.bundle.menunggu = r.data; vibrate(20);
+      toast(tg.kep === 'DILULUSKAN' ? 'Diluluskan. Pemohon dimaklumkan.' : 'Ditolak. Pemohon dimaklumkan.');
+      lukisE2Semua();
+    }).catch(function (e) { delete S.tangguh[id]; if (!e.senyap) toast(e.message); lukisE2Semua(); });
+  }
+  function flushTangguh() { Object.keys(S.tangguh).forEach(hantarTangguh); }
+  function muatE2() { api('getMenungguKelulusan').then(function (r) { if (r.ok) { S.bundle.menunggu = r.data; lukisE2Semua(); } }).catch(function () { /* abaikan */ }); }
+
+  /* ======================================================================
+     v1.6.0 (pelayan v5.0): E1 SIAPA DI SEKOLAH + MOD KECEMASAN
+     Super Admin & Pentadbir sahaja. Dikemas kini setiap minit di skrin Utama.
+     ====================================================================== */
+  var KAT_E1 = [['SEKOLAH', 'Di sekolah'], ['KELUAR', 'Keluar'], ['TIADA', 'Tiada'], ['BELUM', 'Belum'], ['BALIK', 'Balik']];
+  function adminSekolah() { var r = peranan(); return r === 'SUPER_ADMIN' || r === 'PENTADBIR'; }
+  function lukisE1() {
+    var el = $('#e1'); if (!el) return;
+    var d = S.bundle && S.bundle.siapa;
+    if (!d || !adminSekolah()) { el.innerHTML = ''; return; }
+    var k = d.kiraan, j = Math.max(1, k.jumlah), kec = d.kecemasan || {}, pc = function (n) { return (n / j * 100).toFixed(1) + '%'; };
+    el.innerHTML = '<div class="f3sec"><span>Siapa di sekolah sekarang</span><span class="tm">' + esc(masa12(d.masa)) + '</span></div><div class="wsk">' +
+      (kec.aktif ? '<button class="kecon" id="e1Kec">' + ic('alert') + '<span><b>Mod kecemasan aktif</b><span>Dimulakan ' + esc(masa12(kec.mula)) + ' · ketik untuk semakan berkumpul</span></span>' + ic('chevR') + '</button>' : '') +
+      '<div class="tl"><button class="a" data-f="SEKOLAH"><b>' + k.sekolah + '</b><span>Di sekolah</span></button><button class="b" data-f="KELUAR"><b>' + k.keluar + '</b><span>Keluar</span></button>' +
+      '<button class="c" data-f="TIADA"><b>' + k.tiada + '</b><span>Cuti / luar</span></button><button class="d" data-f="BELUM"><b>' + k.belum + '</b><span>Belum daftar</span></button></div>' +
+      '<div class="bar" aria-hidden="true"><i style="width:' + pc(k.sekolah) + ';background:var(--ok)"></i><i style="width:' + pc(k.keluar) + ';background:var(--amber)"></i><i style="width:' + pc(k.tiada) + ';background:var(--info)"></i><i style="width:' + pc(k.belum) + ';background:var(--bad)"></i></div>' +
+      '<div class="upd">' + k.jumlah + ' staf bertugas hari ini' + (k.balik ? ' · ' + k.balik + ' sudah balik' : '') + ' · dikemas kini setiap minit</div>' +
+      '<div class="ft"><button class="btn ghost sm" id="e1Senarai">' + ic('list') + 'Lihat senarai</button>' +
+      (!kec.aktif && ciri('CIRI_KECEMASAN', 'HIDUP') !== 'MATI' ? '<button class="btn sos sm" id="e1Sos">' + ic('alert') + 'Kecemasan</button>' : '') + '</div></div>';
+    el.querySelector('.tl').onclick = function (e) { var b = e.target.closest('[data-f]'); if (b) lembaranSiapa(b.getAttribute('data-f')); };
+    $('#e1Senarai').onclick = function () { lembaranSiapa('SEKOLAH'); };
+    var sos = $('#e1Sos'); if (sos) sos.onclick = function () { sahMulaKec(); };
+    var kb = $('#e1Kec'); if (kb) kb.onclick = function () { bukaKec(); };
+  }
+  function mulaE1() {
+    hentiE1();
+    if (!adminSekolah() || !(S.bundle && S.bundle.siapa)) return;
+    S.e1Tm = setInterval(segarE1, 60000);
+  }
+  function hentiE1() { if (S.e1Tm) { clearInterval(S.e1Tm); S.e1Tm = null; } }
+  function segarE1() {
+    if (document.hidden) return;
+    api('getSiapaDiSekolah').then(function (r) { if (r.ok && S.bundle) { S.bundle.siapa = r.data; lukisE1(); isiSiapa(); } }).catch(function () { /* abaikan */ });
+  }
+  function lembaranSiapa(f) {
+    S.e1f = f || 'SEKOLAH'; S.e1q = '';
+    lembaran('Siapa di sekolah', '<div class="pgsub2" id="e1Sub"></div><div class="seg4" id="e1Seg"></div><label class="srch">' + ic('search') + '<input id="e1Q" placeholder="Cari nama" autocomplete="off" aria-label="Cari nama staf"></label><div class="org" id="e1Sh"></div>', function (ov) {
+      $('#e1Seg', ov).onclick = function (e) { var b = e.target.closest('button[data-f]'); if (b) { S.e1f = b.getAttribute('data-f'); isiSiapa(); } };
+      $('#e1Q', ov).oninput = function () { S.e1q = this.value.trim().toLowerCase(); isiSiapa(); };
+      isiSiapa();
+    });
+  }
+  function isiSiapa() {
+    var d = S.bundle && S.bundle.siapa, seg = $('#e1Seg'), sh = $('#e1Sh'); if (!seg || !sh || !d) return;
+    var kira = function (c) { return d.staf.filter(function (x) { return x.k === c; }).length; };
+    var kats = KAT_E1.filter(function (k) { return k[0] !== 'BALIK' || kira('BALIK'); });
+    $('#e1Sub').textContent = HARI[new Date(d.tarikh + 'T12:00:00Z').getUTCDay()] + ' ' + d.tarikh.slice(8, 10) + '/' + d.tarikh.slice(5, 7) + ' · ' + masa12(d.masa) + ' · ' + d.kiraan.jumlah + ' staf bertugas';
+    seg.style.gridTemplateColumns = 'repeat(' + kats.length + ',1fr)';
+    seg.innerHTML = kats.map(function (k) { return '<button data-f="' + k[0] + '" class="' + (S.e1f === k[0] ? 'on' : '') + '"><b>' + kira(k[0]) + '</b>' + k[1] + '</button>'; }).join('');
+    var rows = d.staf.filter(function (x) { return x.k === S.e1f && (!S.e1q || x.n.toLowerCase().indexOf(S.e1q) !== -1); });
+    rows.sort(function (a, b) { return S.e1f === 'SEKOLAH' ? String(a.m).localeCompare(String(b.m)) : a.n.localeCompare(b.n); });
+    sh.innerHTML = rows.length ? rows.map(function (x) {
+      var kanan = x.k === 'SEKOLAH' ? '<div class="tm' + (x.l ? ' late' : '') + '">' + esc(x.m) + '<small>' + (x.l ? 'lewat' : 'masuk') + '</small></div>'
+        : x.k === 'BALIK' ? '<div class="tm">' + esc(x.o) + '<small>balik</small></div>' : '';
+      var sub = (x.k === 'KELUAR' || x.k === 'TIADA') && x.d ? x.d : (x.j || labelPeranan({ role: x.r, position: x.j }));
+      return '<div class="og"><div class="av">' + esc(inisial(x.n)) + '</div><div class="tx"><b>' + esc(x.n) + '</b><span>' + esc(sub) + '</span></div>' + kanan + '</div>';
+    }).join('') : '<div class="empty">' + ic('check') + '<div>' + (S.e1q ? 'Tiada nama sepadan.' : 'Tiada staf dalam kategori ini.') + '</div></div>';
+  }
+  /* ---------------- Mod kecemasan ---------------- */
+  function sahMulaKec() {
+    var pil = ['Latihan kebakaran', 'Kebakaran', 'Banjir', 'Ribut / bangunan', 'Lain-lain'];
+    lembaran('Mulakan mod kecemasan?', '<div class="frm"><p class="lead">Semua Pentadbir dimaklumkan. Staf yang berada di sekolah disenaraikan untuk ditanda <b>selamat</b> di tempat berkumpul.</p>' +
+      '<label class="lb">Jenis</label><div class="chips" id="kJ">' + pil.map(function (x, i) { return '<button class="cp' + (i === 0 ? ' on' : '') + '" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="msg err" id="kErr"></div><button class="btn block sos" id="kGo">' + ic('alert') + 'Mula semakan berkumpul</button></div>', function (ov) {
+        $('#kJ', ov).onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+        $('#kGo', ov).onclick = function () {
+          var btn = this, j = $('#kJ .on', ov).getAttribute('data-v');
+          btn.disabled = true; btn.innerHTML = '<span class="spin sm"></span>Memulakan…';
+          api('mulaKecemasan', j).then(function (r) {
+            if (!r.ok) { btn.disabled = false; btn.innerHTML = ic('alert') + 'Mula semakan berkumpul'; $('#kErr', ov).textContent = r.message; return; }
+            vibrate([60, 40, 60]); S.kec = r.data; kemasKecBundle(); bukaKec();
+          }).catch(function (e) { btn.disabled = false; btn.innerHTML = ic('alert') + 'Mula semakan berkumpul'; if (!e.senyap) $('#kErr', ov).textContent = e.message; });
+        };
+      });
+  }
+  function kemasKecBundle() {
+    if (S.bundle && S.bundle.siapa) S.bundle.siapa.kecemasan = S.kec && S.kec.aktif ? { aktif: true, id: S.kec.id, mula: S.kec.mula } : { aktif: false };
+    lukisE1();
+  }
+  function bukaKec() {
+    lembaran('Mod kecemasan', '<div id="kecIsi"></div>', function (ov) {
+      $('#kecIsi', ov).onclick = klikKec;
+      isiKec(); muatKec();
+      S.kecTm = setInterval(function () { if (!document.hidden) muatKec(); }, 20000);
+    }, function () { clearInterval(S.kecTm); S.kecTm = null; });
+  }
+  function muatKec() { api('getKecemasan').then(function (r) { if (r.ok) { S.kec = r.data; isiKec(); kemasKecBundle(); } }).catch(function () { /* abaikan */ }); }
+  function isiKec() {
+    var el = $('#kecIsi'), d = S.kec; if (!el) return;
+    if (!d) { el.innerHTML = '<div class="none">' + ic('loader') + 'Memuatkan…</div>'; return; }
+    if (!d.aktif) { el.innerHTML = '<div class="empty">' + ic('check') + '<div>Mod kecemasan telah tamat.</div></div>'; return; }
+    var pct = d.jumlah ? Math.round(d.selamat / d.jumlah * 100) : 0, belum = d.jumlah - d.selamat;
+    el.innerHTML = '<div class="sosban"><small>MOD KECEMASAN · DIMULAKAN ' + esc(masa12(d.mula).toUpperCase()) + '</small><h3>Semakan berkumpul</h3><p>' + esc((d.catatan ? d.catatan + ' · ' : '') + 'dimulakan oleh ' + d.oleh) + '</p>' +
+      '<div class="pr"><i style="width:' + pct + '%"></i></div><div class="pn"><span>' + d.selamat + ' / ' + d.jumlah + ' selamat</span><span>' + belum + ' belum</span></div></div>' +
+      '<div class="f3sec"><span>Di sekolah (' + d.jumlah + ')</span>' + (belum ? '<button data-semua="1">Tanda semua</button>' : '') + '</div>' +
+      '<div class="org">' + (d.dalam.length ? d.dalam.map(function (x) {
+        return '<button class="og' + (x.s ? ' ok' : '') + '" data-u="' + esc(x.id) + '" data-s="' + (x.s ? 1 : 0) + '" aria-pressed="' + (x.s ? 'true' : 'false') + '"><span class="ck' + (x.s ? ' on' : '') + '">' + (x.s ? ic('check') : '') + '</span><span class="tx"><b>' + esc(x.n) + '</b><span>' + (x.s ? 'Selamat · ' + esc(x.t) : 'Belum disahkan') + '</span></span></button>';
+      }).join('') : '<div class="empty">' + ic('info') + '<div>Tiada staf berdaftar di sekolah sekarang.</div></div>') + '</div>' +
+      (d.luar.length ? '<div class="f3sec"><span>Di luar kawasan (' + d.luar.length + ')</span></div><div class="org">' + d.luar.map(function (x) {
+        return '<button class="og" data-u="' + esc(x.id) + '" data-s="0"><span class="av">' + esc(inisial(x.n)) + '</span><span class="tx"><b>' + esc(x.n) + '</b><span>' + esc(x.d) + '</span></span><span class="tg ' + (x.k === 'KELUAR' ? 'out' : 'no') + '">' + (x.k === 'KELUAR' ? 'KELUAR' : 'BELUM') + '</span></button>';
+      }).join('') + '</div><div class="note">' + ic('info') + '<span>Ketik nama staf di luar kawasan jika mereka sebenarnya berada di tempat berkumpul.</span></div>' : '') +
+      (d.tiada ? '<div class="note">' + ic('info') + '<span>' + d.tiada + ' staf bercuti / bertugas di luar hari ini (tidak dikira).</span></div>' : '') +
+      '<div class="sosbar"><button class="btn wa" data-kongsi="1">' + ic('wa') + 'Kongsi status</button><button class="btn ghost" data-tamat="1">Tamat</button></div>';
+  }
+  function klikKec(e) {
+    var d = S.kec; if (!d || !d.aktif) return;
+    var b = e.target.closest('[data-u]');
+    if (b) { tandaKec([b.getAttribute('data-u')], b.getAttribute('data-s') !== '1'); return; }
+    if (e.target.closest('[data-semua]')) { tandaKec(d.dalam.filter(function (x) { return !x.s; }).map(function (x) { return x.id; }), true); return; }
+    if (e.target.closest('[data-kongsi]')) { kongsiKec(); return; }
+    b = e.target.closest('[data-tamat]');
+    if (b) {
+      if (!b.classList.contains('sah')) { b.classList.add('sah'); b.textContent = 'Ketik lagi untuk tamat'; setTimeout(function () { if (b.isConnected) { b.classList.remove('sah'); b.textContent = 'Tamat'; } }, 3500); return; }
+      b.disabled = true; b.textContent = 'Menamatkan…';
+      api('tamatKecemasan', d.id).then(function (r) {
+        if (!r.ok) { toast(r.message); muatKec(); return; }
+        S.kec = { aktif: false }; kemasKecBundle(); tutupSemua(); toast('Mod kecemasan tamat · ' + r.data.ringkasan + '.');
+      }).catch(function (x) { if (!x.senyap) toast(x.message); });
+    }
+  }
+  function tandaKec(ids, sel) {
+    var d = S.kec; if (!ids.length) return;
+    vibrate(12);
+    var t = parts(kini()), jam = t.H + ':' + t.M, set = {}; ids.forEach(function (u) { set[u] = 1; });
+    d.dalam.forEach(function (x) { if (set[x.id]) { x.s = sel; x.t = sel ? jam : ''; } });                 // paparan segera
+    d.luar = d.luar.filter(function (x) { if (set[x.id] && sel) { d.dalam.push({ id: x.id, n: x.n, s: true, t: jam }); return false; } return true; });
+    d.selamat = d.dalam.filter(function (x) { return x.s; }).length; d.jumlah = d.dalam.length;
+    isiKec();
+    api('tandaSelamat', d.id, ids, sel).then(function (r) { if (r.ok) { S.kec = r.data; isiKec(); } else { toast(r.message); muatKec(); } }).catch(function (x) { if (!x.senyap) toast(x.message); muatKec(); });
+  }
+  function kongsiKec() {
+    var d = S.kec, t = parts(kini());
+    var belum = d.dalam.filter(function (x) { return !x.s; });
+    var L = ['*MOD KECEMASAN · SK KUBANG GAJAH*', 'Semakan berkumpul ' + masa12(d.mula) + (d.catatan ? ' (' + d.catatan + ')' : ''), '', '✅ Selamat: *' + d.selamat + '/' + d.jumlah + '*'];
+    if (belum.length) { L.push(''); L.push('⏳ *Belum disahkan (' + belum.length + '):*'); belum.forEach(function (x, i) { L.push((i + 1) + '. ' + x.n); }); }
+    if (d.luar.length) { L.push(''); L.push('🚪 *Di luar kawasan (' + d.luar.length + '):*'); d.luar.forEach(function (x, i) { L.push((i + 1) + '. ' + x.n + ' – ' + (x.k === 'KELUAR' ? 'keluar sekolah' : 'belum daftar masuk')); }); }
+    L.push(''); L.push('_SKKG eHadir · ' + masa12(t.H + ':' + t.M) + '_');
+    kongsiWa(L.join('\n'));
+  }
+
+  /* ---------------- Tetapan aplikasi › Pentadbir (Super Admin) ---------------- */
+  function barisUmumTetapan() {
+    var sen = senaraiUmum();
+    return '<div class="sec sec-row"><span>Pengumuman skrin Utama</span><span class="cnt">' + sen.length + '/5</span></div><div class="rows" id="tUmum">' +
+      (sen.length ? sen.map(function (x) {
+        return '<div class="row umr"><span class="ic">' + ic('speaker') + '</span><span class="tx"><b>' + esc(x.teks) + '</b><span>' + esc(bilaUmum(x.v || x.masa)) + (x.tamat ? ' · hingga ' + esc(x.tamat.slice(8, 10) + '/' + x.tamat.slice(5, 7)) : ' · tiada tarikh tamat') + '</span></span>' +
+          '<button class="ib" data-ubah="' + esc(x.id) + '" aria-label="Sunting pengumuman">' + ic('edit') + '</button><button class="ib bad" data-padam="' + esc(x.id) + '" aria-label="Padam pengumuman">' + ic('trash') + '</button></div>';
+      }).join('') : '<div class="empty">' + ic('speaker') + '<div>Tiada pengumuman aktif.</div></div>') +
+      (sen.length < 5 ? '<button class="row addr" id="tUmumBaru"><span class="ic">' + ic('plus') + '</span><span class="tx"><b>Tambah pengumuman</b><span>Ikon speaker berkelip pada semua telefon sehingga Faham diketik</span></span></button>' : '') + '</div>';
+  }
+  function editorUmum(x) {
+    var p = parts(kini());
+    lembaran(x ? 'Sunting pengumuman' : 'Pengumuman baharu', '<div class="frm"><label class="lb" for="uT">Teks</label><textarea class="inp sm ta" id="uT" maxlength="240" rows="4" placeholder="Taklimat kokurikulum 2.30 petang di Bilik Mesyuarat.">' + esc(x ? x.teks : '') + '</textarea><div class="cntr" id="uN"></div>' +
+      '<label class="lb" for="uTm">Tarikh tamat <small>(pilihan; hilang sendiri selepas tarikh ini)</small></label><input class="inp sm" type="date" id="uTm" min="' + p.ds + '" value="' + esc(x ? x.tamat || '' : '') + '">' +
+      '<div class="msg err" id="uErr"></div><button class="btn block gold" id="uGo">' + ic('check') + (x ? 'Simpan & tanda BARU' : 'Terbitkan') + '</button></div>', function (ov) {
+        var ta = $('#uT', ov), n = $('#uN', ov), up = function () { n.textContent = ta.value.length + '/240'; }; ta.oninput = up; up();
+        $('#uGo', ov).onclick = function () {
+          var btn = this; btn.disabled = true;
+          api('simpanPengumuman', { id: x ? x.id : '', teks: ta.value, tamat: $('#uTm', ov).value }).then(function (r) {
+            btn.disabled = false;
+            if (!r.ok) { $('#uErr', ov).textContent = r.message; return; }
+            S.set.PWA_PENGUMUMAN_SENARAI = JSON.stringify(r.data); tutupSemua(); pergi('tetapan'); toast(x ? 'Pengumuman dikemas kini.' : 'Pengumuman diterbitkan.');
+          }).catch(function (e) { btn.disabled = false; if (!e.senyap) $('#uErr', ov).textContent = e.message; });
+        };
+        setTimeout(function () { try { ta.focus(); } catch (e) { /* abaikan */ } }, 200);
+      });
+  }
+  function ikatUmumTetapan() {
+    var el = $('#tUmum'); if (!el) return;
+    el.onclick = function (e) {
+      var b = e.target.closest('#tUmumBaru'); if (b) { editorUmum(null); return; }
+      b = e.target.closest('[data-ubah]'); if (b) { editorUmum(senaraiUmum().filter(function (x) { return x.id === b.getAttribute('data-ubah'); })[0]); return; }
+      b = e.target.closest('[data-padam]');
+      if (b) {
+        if (!b.classList.contains('sah')) { b.classList.add('sah'); toast('Ketik ikon padam sekali lagi untuk sahkan.'); setTimeout(function () { b.classList.remove('sah'); }, 3500); return; }
+        b.disabled = true;
+        api('padamPengumuman', b.getAttribute('data-padam')).then(function (r) {
+          if (!r.ok) { toast(r.message); b.disabled = false; return; }
+          S.set.PWA_PENGUMUMAN_SENARAI = JSON.stringify(r.data); pergi('tetapan'); toast('Pengumuman dipadam.');
+        }).catch(function (x) { b.disabled = false; if (!x.senyap) toast(x.message); });
+      }
+    };
+  }
+  function barisPentadbir(swH, segH) {
+    if (!S.set || !('RINGKASAN_AKTIF' in S.set)) return '';
+    return '<div class="sec">Ringkasan harian Pentadbir</div><div class="rows">' +
+      '<label class="row"><span class="ic">' + ic('bell') + '</span><span class="tx"><b>Ringkasan harian</b><span>Setiap hari bekerja kepada Pentadbir pilihan</span></span>' + swH('RINGKASAN_AKTIF', 'TIDAK') + '</label>' +
+      '<div class="row col"><div class="rhd"><span class="tx"><b>Saluran</b><span>E-mel: ke e-mel penerima · App: notifikasi loceng</span></span></div>' + segH('RINGKASAN_SALURAN', [['EMEL', 'E-mel'], ['APP', 'App'], ['KEDUA', 'Kedua']], 'KEDUA') + '</div>' +
+      '<div class="row"><span class="ic">' + ic('clock') + '</span><label class="tx" for="t_RINGKASAN_MASA"><b>Masa hantar</b><span>Selepas waktu masuk tamat</span></label><input class="inp sm jamw" type="time" id="t_RINGKASAN_MASA" data-k="RINGKASAN_MASA" value="' + esc(tetapan('RINGKASAN_MASA', '08:15')) + '"></div>' +
+      '<div class="row col"><span class="tx"><b>Penerima</b><span>Ketik untuk pilih. Tiada pilihan = semua Pentadbir</span></span><div class="pen" id="tPen"><span class="off">Memuatkan…</span></div>' +
+      '<input type="hidden" class="inp" data-k="RINGKASAN_PENERIMA" id="t_RINGKASAN_PENERIMA" value="' + esc(tetapan('RINGKASAN_PENERIMA', '')) + '"></div>' +
+      '<div class="row col"><span class="tx"><b>Pratonton & ujian</b><span id="tRingSt">Ujian dihantar kepada anda sahaja, ikut saluran yang disimpan.</span></span><div class="row2"><button class="btn sm ghost" id="tRingPra">' + ic('chart') + 'Pratonton</button><button class="btn sm" id="tRingUji">' + ic('mail') + 'Hantar ujian</button></div></div>' +
+      '</div><div class="sec">Ciri pentadbir</div><div class="rows">' +
+      '<div class="row col"><div class="rhd"><span class="tx"><b>Mod kecemasan</b><span>Pentadbir & Super Admin boleh mulakan semakan berkumpul</span></span></div>' + segH('CIRI_KECEMASAN', [['MATI', 'Mati'], ['HIDUP', 'Hidup']], 'HIDUP') + '</div>' +
+      '<div class="row col"><div class="rhd"><span class="tx"><b>Lulus satu ketukan di Utama</b><span>Dengan butang Batal 5 saat</span></span></div>' + segH('CIRI_LULUS_UTAMA', [['MATI', 'Mati'], ['HIDUP', 'Hidup']], 'HIDUP') + '</div></div>';
+  }
+  function ikatPentadbirTetapan() {
+    var pen = $('#tPen'); if (!pen) return;
+    var hid = $('#t_RINGKASAN_PENERIMA');
+    api('getRingkasanHarian').then(function (r) {
+      if (!r.ok) { pen.innerHTML = '<span class="off">' + esc(r.message) + '</span>'; return; }
+      var d = r.data, pilih = {}; (d.penerima || []).forEach(function (x) { pilih[x] = 1; });
+      S.ringkas = d;
+      pen.innerHTML = d.calon.map(function (c) { return '<button class="' + (pilih[c.id] ? 'on' : '') + '" data-id="' + esc(c.id) + '">' + esc(namaPendek(c.n)) + '<small>' + esc(c.j || labelPeranan({ role: c.r })) + (c.e ? '' : ' · tiada e-mel') + '</small></button>'; }).join('');
+      pen.onclick = function (e) {
+        var b = e.target.closest('button[data-id]'); if (!b) return;
+        b.classList.toggle('on');
+        hid.value = [].map.call(pen.querySelectorAll('button.on'), function (x) { return x.getAttribute('data-id'); }).join(',');
+      };
+      var st = d.status || {};
+      if (st.masa) $('#tRingSt').textContent = 'Terakhir dihantar ' + st.masa.slice(8, 10) + '/' + st.masa.slice(5, 7) + ' ' + masa12(st.masa.slice(11, 16)) + ' (' + (st.jenis === 'AUTOMATIK' ? 'automatik' : 'manual') + ') · ' + (st.baris || d.baris);
+    }).catch(function (e) { if (!e.senyap) pen.innerHTML = '<span class="off">' + esc(e.message) + '</span>'; });
+    $('#tRingPra').onclick = function () { pratontonRingkasan(); };
+    $('#tRingUji').onclick = function () {
+      var btn = this; btn.disabled = true;
+      api('hantarRingkasanSekarang', true).then(function (r) {
+        btn.disabled = false;
+        toast(r.ok ? 'Ujian dihantar kepada anda' + (r.data.emel ? ' (e-mel' + (r.data.app ? ' + notifikasi' : '') + ')' : r.data.app ? ' (notifikasi)' : '') + '.' : r.message);
+      }).catch(function (e) { btn.disabled = false; if (!e.senyap) toast(e.message); });
+    };
+  }
+  function pratontonRingkasan() {
+    var x = S.ringkas; if (!x) return;
+    var d = x.data, sen = function (t, a, f) { return a.length ? '<h4>' + t + '</h4><ul>' + a.slice(0, 30).map(function (y) { return '<li>' + esc(f(y)) + '</li>'; }).join('') + '</ul>' : ''; };
+    lembaran('Pratonton ringkasan', '<div class="emel"><div class="eh"><small>SKKG eHADIR · RINGKASAN HARIAN</small><b>' + esc(d.hari + ', ' + d.tarikhPanjang) + '</b><span>' + esc((d.hijrah ? d.hijrah + ' · ' : '') + 'keadaan pada ' + masa12(d.masa)) + '</span></div>' +
+      '<div class="eb"><table><tr><td>Hadir</td><td>' + d.hadir + ' / ' + d.jumlah + '</td></tr><tr><td>Lewat (selepas ' + esc(d.mulaSekolah) + ')</td><td>' + d.lewat.length + '</td></tr><tr><td>Cuti</td><td>' + d.cuti.length + '</td></tr><tr><td>Bertugas di luar</td><td>' + d.luar.length + '</td></tr><tr><td>Belum daftar masuk</td><td>' + d.belum.length + '</td></tr><tr><td>Relief ditetapkan hari ini</td><td>' + d.relief + '</td></tr></table>' +
+      sen('Belum daftar masuk', d.belum, function (y) { return y.n; }) + sen('Lewat', d.lewat, function (y) { return y.n + ' · ' + y.m; }) + sen('Cuti', d.cuti, function (y) { return y.n + ' · ' + y.d; }) + sen('Bertugas di luar', d.luar, function (y) { return y.n + ' · ' + y.d; }) +
+      (d.menunggu ? '<div class="e2n">' + ic('info') + '<span>' + d.menunggu + ' permohonan menunggu kelulusan.</span></div>' : '') + '</div>' +
+      '<div class="ef">Notifikasi app: ' + esc(x.baris) + '</div></div>');
   }
 
   /* ---------------- Notis privasi lokasi (sekali sahaja) ---------------- */
@@ -1085,7 +1456,7 @@
       var el = $('#kKeluar'); if (!el) return;
       var buka = (r.ok ? r.data || [] : []).filter(function (m) { return !m.TIME_IN; })[0];
       if (buka) {
-        el.innerHTML = '<div class="outnow"><div class="ic warn">' + ic('keluar') + '</div><div class="tx"><b>Anda di luar sejak ' + esc(hm(buka.TIME_OUT)) + '</b><span>' + esc(buka.PURPOSE) + ' · ' + esc(buka.DESTINATION) + '</span></div><button class="btn sm" id="kKembali">Kembali</button></div>';
+        el.innerHTML = '<div class="outnow"><div class="ic warn">' + ic('keluar') + '</div><div class="tx"><b>Anda di luar sejak ' + esc(hm(buka.TIME_OUT)) + '</b><span>' + esc(buka.PURPOSE) + ' · ' + esc(buka.DESTINATION) + (buka.KEBENARAN_NAMA ? ' · kebenaran ' + esc(namaPendek(buka.KEBENARAN_NAMA)) : '') + '</span></div><button class="btn sm" id="kKembali">Kembali</button></div>';
         $('#kKembali').onclick = function () { kembali(); };
       } else {
         el.innerHTML = '<div class="outnow"><div class="ic">' + ic('keluar') + '</div><div class="tx"><b>Keluar sekejap</b><span>Ke bank, klinik, PPD… masa & lokasi direkod</span></div><button class="btn sm ghost" id="kKeluarBtn">Keluar</button></div>';
@@ -1093,18 +1464,24 @@
       }
     }).catch(function () { var el = $('#kKeluar'); if (el) el.innerHTML = '<div class="none">' + ic('wifiOff') + 'Tidak dapat menyemak pergerakan.</div>'; });
   }
+  /** v1.6: Pentadbir (GB / PK) yang boleh memberi kebenaran keluar sekolah (bundle pelayan v5.0). */
+  function pentadbirKeb() { return (S.bundle && S.bundle.pentadbir) || []; }
   function borangKeluar() {
     lembaran('Keluar sekejap', '<div class="frm">' +
       '<label class="lb">Tujuan</label><div class="chips" id="fTuj">' + ['Urusan rasmi', 'Urusan peribadi', 'Kecemasan'].map(function (x, i) { return '<button class="cp' + (i === 0 ? ' on' : '') + '" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
       '<label class="lb" for="fDest">Ke mana</label><input class="inp sm" id="fDest" placeholder="Bank Islam Jitra" maxlength="80">' +
+      (pentadbirKeb().length ? '<label class="lb">Kebenaran daripada <small>(wajib)</small></label><div class="pkeb" id="fKeb">' + pentadbirKeb().map(function (p) { return '<button class="cp" data-v="' + esc(p.id) + '"><b>' + esc(namaPendek(p.n)) + '</b><small>' + esc(p.j || 'Pentadbir') + '</small></button>'; }).join('') + '</div>' : '') +
       '<div class="msg err" id="fErr"></div><button class="btn block" id="fGo">' + ic('keluar') + 'Rekod keluar sekarang</button></div>', function (sh) {
         $('#fTuj', sh).onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+        var fk = $('#fKeb', sh); if (fk) fk.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); $('#fErr', sh).textContent = ''; };
         $('#fGo', sh).onclick = function () {
           var tuj = $('#fTuj .on', sh).getAttribute('data-v'), dest = $('#fDest', sh).value.trim(), btn = this;
           if (!dest) { $('#fErr', sh).textContent = 'Nyatakan destinasi.'; return; }
+          var kb = $('#fKeb .on', sh), keb = kb ? kb.getAttribute('data-v') : '';
+          if ($('#fKeb', sh) && !keb) { $('#fErr', sh).textContent = 'Pilih Pentadbir yang memberi kebenaran keluar.'; return; }
           btn.disabled = true; btn.innerHTML = '<span class="spin sm"></span>Merekod…';
           dapatkanGps().then(function (f) { return f; }, function () { return null; }).then(function (f) {
-            return api('recordMovementOut', tuj, dest, 'KELUAR_SEKEJAP', '', f ? { lat: f.lat, lng: f.lng, acc: Math.round(f.acc) } : null);
+            return api('recordMovementOut', tuj, dest, 'KELUAR_SEKEJAP', '', f ? { lat: f.lat, lng: f.lng, acc: Math.round(f.acc) } : null, keb);
           }).then(function (r) {
             if (!r.ok) { btn.disabled = false; btn.textContent = 'Rekod keluar sekarang'; $('#fErr', sh).textContent = r.message; return; }
             tutupSemua(); toast('Keluar direkod ' + hm(r.data && r.data.TIME_OUT) + '. Tekan Kembali bila tiba semula.'); muatKeluar(parts(kini()).ds);
@@ -1263,7 +1640,8 @@
       '<label class="row"><span class="tx"><b>Papar ucapan bila lewat</b><span>Jika Tidak, skrin lewat tanpa ucapan</span></span>' + swH('PWA_UCAPAN_LEWAT', 'TIDAK') + '</label>' +
       '<label class="row"><span class="tx"><b>Papar tarikh Hijrah</b><span>Panel jam, skrin berjaya & kalendar</span></span>' + swH('PWA_HIJRAH', 'YA') + '</label>' +
       '</div><div class="sec">Tarikh Hijrah</div><div class="rows">' + barisHijrah(segH) +
-      '</div><div class="sec">Pengumuman skrin Utama</div><div class="rows"><div class="row col"><textarea class="inp sm ta" id="t_PWA_PENGUMUMAN" data-k="PWA_PENGUMUMAN" maxlength="240" placeholder="Kosongkan untuk sembunyi">' + esc(tetapan('PWA_PENGUMUMAN', '')) + '</textarea></div></div>' +
+      '</div>' + (S.set && ('PWA_PENGUMUMAN_SENARAI' in S.set) ? barisUmumTetapan() : '<div class="sec">Pengumuman skrin Utama</div><div class="rows"><div class="row col"><textarea class="inp sm ta" id="t_PWA_PENGUMUMAN" data-k="PWA_PENGUMUMAN" maxlength="240" placeholder="Kosongkan untuk sembunyi">' + esc(tetapan('PWA_PENGUMUMAN', '')) + '</textarea></div></div>') +
+      barisPentadbir(swH, segH) +
       '<div class="sec">Jenis keberadaan</div><div class="rows">' +
       '<div class="row col"><label class="tx" for="t_JENIS_BERTUGAS_LUAR"><b>Bertugas di luar</b><span>Pisah dengan koma</span></label><textarea class="inp sm ta" id="t_JENIS_BERTUGAS_LUAR" data-k="JENIS_BERTUGAS_LUAR">' + esc(senaraiJenis('LUAR').join(', ')) + '</textarea></div>' +
       '<div class="row col"><label class="tx" for="t_JENIS_CUTI"><b>Cuti</b><span>Percubaan: "Cuti" sahaja</span></label><textarea class="inp sm ta" id="t_JENIS_CUTI" data-k="JENIS_CUTI">' + esc(senaraiJenis('CUTI').join(', ')) + '</textarea></div></div>' +
@@ -1291,6 +1669,7 @@
       }).catch(function (e) { btn.disabled = false; if (!e.senyap) { msg.className = 'msg err'; msg.textContent = e.message; } });
     };
     if (ciri('IKAT_PERANTI') !== 'MATI') muatPeranti();
+    ikatUmumTetapan(); ikatPentadbirTetapan();   // v1.6
   }
   /** Bahagian Tarikh Hijrah dalam Tetapan: sumber JAKIM / kiraan, status segerak, butang segerak. */
   function barisHijrah(segH) {
@@ -1844,12 +2223,13 @@
   window.addEventListener('online', function () { statusRangkaian(); if (S.token) muatSemula(true); });
   window.addEventListener('offline', statusRangkaian);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { hentiGps(); return; }
+    if (document.hidden) { hentiGps(); flushTangguh(); return; }   // v1.6: keputusan tertangguh dihantar
     if (!S.token) return;
     var a = Number(ls.get(K.AKTIF) || 0);
     if (Date.now() - a > REHAT_MS) { kunci('Sesi dikunci kerana tidak digunakan. Masukkan PIN untuk teruskan.'); return; }
     if (S.tab === 'utama' && S.bundle) { muatSemula(true); if (keadaan() !== 'SELESAI') mulaGps(); }
   });
+  window.addEventListener('pagehide', function () { flushTangguh(); });
   ['touchstart', 'keydown', 'click'].forEach(function (ev) {
     var last = 0;
     document.addEventListener(ev, function () { if (S.token && Date.now() - last > 30000) { last = Date.now(); tandaAktif(); } }, { passive: true });

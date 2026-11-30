@@ -16,5 +16,5 @@ window.HADIR_CONFIG = {
   // Zon waktu sekolah (jam paparan disegerakkan dengan masa pelayan)
   ZON_WAKTU: 'Asia/Kuala_Lumpur',
 
-  VERSI: '1.5.2'
+  VERSI: '1.6.0'
 };
