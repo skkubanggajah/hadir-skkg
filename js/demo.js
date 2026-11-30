@@ -33,8 +33,19 @@
     ['u15', 'Zarul Hakim bin Zakaria', 'Guru Akademik Biasa'], ['u16', 'Mahfuzah binti Mansor', 'Guru Akademik Biasa'], ['u17', 'Nazri bin Mohd Noor', 'Guru Akademik Biasa'],
     ['u18', 'Lotfi bin Latif', 'Guru Akademik Biasa'], ['u19', 'Azizah binti Aziz', 'Guru Akademik Biasa'], ['u20', 'Zulkifli bin Jamal', 'Guru Akademik Biasa']
   ].map(function (x) { return { userId: x[0], name: x[1], position: x[2], role: x[0] === 'u14' ? 'PENTADBIR' : (/Pembantu Pengurusan Murid/.test(x[2]) ? 'PPM' : 'GURU'), status: 'AKTIF' }; });
+  /* v1.7.3: susunan hierarki jawatan (tiruan Susunan.gs) */
+  var SUSUN_D = [['GB','Guru Besar','guru besar'],['PKP','Penolong Kanan Pentadbiran','penolong kanan pentadbiran, pk pentadbiran'],['PKHEM','Penolong Kanan HEM','penolong kanan hem, penolong kanan hal ehwal murid, pk hem'],
+    ['PKKO','Penolong Kanan Kokurikulum','penolong kanan kokurikulum, pk koku'],['PKLAIN','Penolong Kanan lain (Petang / Pend. Khas)','penolong kanan'],['GBK','Guru Bimbingan & Kaunseling','bimbingan, kaunseling, gbk'],
+    ['PKHAS','Guru Pendidikan Khas','pendidikan khas'],['PEMULIHAN','Guru Pemulihan','pemulihan'],['PRA','Guru Prasekolah','prasekolah'],['KHUSUS','Guru jawatan khusus lain','guru data, guru media'],
+    ['GURU','Guru','guru'],['LAIN','Jawatan lain (tidak dikenali)',''],['PT','Pembantu Tadbir','pembantu tadbir'],['PPM','Pembantu Pengurusan Murid','pembantu pengurusan murid, ppm'],['PO','Pembantu Operasi','pembantu operasi']]
+    .map(function (x) { return { id: x[0], l: x[1], k: x[2] }; });
+  function kumpD(u) { var pos = ' ' + String(u.position || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ', best = -1, len = 0;
+    SUSUN_D.forEach(function (x, i) { String(x.k).split(',').forEach(function (k) { k = ' ' + k.trim().toLowerCase() + ' '; if (k.length > 2 && pos.indexOf(k) !== -1 && k.length > len) { len = k.length; best = i; } }); });
+    if (best !== -1) return best; for (var i = 0; i < SUSUN_D.length; i++) if (SUSUN_D[i].id === (u.role === 'PPM' ? 'PPM' : 'LAIN')) return i; return 99; }
+  function susunD() { STAF.sort(function (a, b) { return (kumpD(a) - kumpD(b)) || a.name.localeCompare(b.name); }); STAF.forEach(function (u, i) { u.RANK = i + 1; }); }
+  susunD();
   function aku() {
-    var u = PPM ? STAF[12] : STAF[0];
+    var u = STAF.filter(function (x) { return x.userId === (PPM ? 'u13' : 'u01'); })[0];   // v1.7.3: STAF disusun ikut hierarki
     return { userId: u.userId, name: u.name, email: '', role: PERANAN, position: PERANAN === 'SUPER_ADMIN' ? 'Penyelaras Jadual & Relief' : u.position, mykad: PPM ? '880512-02-****' : '900101-03-****' };
   }
   var JADUAL = PPM ? { start: '07:00', end: '15:00', shiftName: 'Waktu PPM' } : { start: '07:30', end: '14:30', shiftName: 'Waktu Biasa' };
@@ -59,7 +70,7 @@
     RINGKASAN_STATUS: '', PWA_PENGUMUMAN_SENARAI: '',
     // v1.7 (pelayan v5.1): suis ciri baharu (demo: semua Hidup; &f3=0 = semua Mati)
     CIRI_PENGUMUMAN: 'HIDUP', CIRI_SIAPA: /[?&]siapa=0/.test(location.search) ? 'MATI' : 'HIDUP', CIRI_KEBENARAN_KELUAR: 'HIDUP',
-    CIRI_STATISTIK: F3, CIRI_KALENDAR: F3, CIRI_PDF_BULANAN: F3, CIRI_CAP_JARI: F3, PDF_TTD_1: 'Tandatangan pegawai', PDF_TTD_2: 'Disahkan oleh Guru Besar'
+    SUSUNAN_JAWATAN: '', CIRI_STATISTIK: F3, CIRI_KALENDAR: F3, CIRI_PDF_BULANAN: F3, CIRI_CAP_JARI: F3, PDF_TTD_1: 'Tandatangan pegawai', PDF_TTD_2: 'Disahkan oleh Guru Besar'
   };
   var hariIni = null, sejarah = null, gerak = [], betul = [], perantiLulus = false;
   var T = today();
@@ -97,7 +108,7 @@
     var staf = STAF.map(function (u) {
       var k = MASUK_D[u.userId] ? 'SEKOLAH' : u.userId === 'u07' ? 'KELUAR' : (u.userId === 'u01' || u.userId === 'u11') ? 'TIADA' : 'BELUM';
       var m = k === 'SEKOLAH' ? MASUK_D[u.userId] : u.userId === 'u07' ? '07:14' : '';
-      return { id: u.userId, n: u.name, j: u.position, r: u.role, k: k, m: m, o: '', l: m > JADUAL.start ? 1 : 0,
+      return { id: u.userId, n: u.name, j: u.position, r: u.role, k: k, rk: u.RANK, m: m, o: '', l: m > JADUAL.start ? 1 : 0,
         d: k === 'KELUAR' ? 'Bank Islam Jitra · Urusan peribadi (keluar 10:05) · kebenaran Rohani binti Mat (Penolong Kanan Pentadbiran)' : k === 'TIADA' ? (u.userId === 'u01' ? 'Urusan rasmi' : 'Mesyuarat luar') : '' };
     });
     var c = { sekolah: 0, keluar: 0, tiada: 0, belum: 0, balik: 0 }; staf.forEach(function (x) { c[{ SEKOLAH: 'sekolah', KELUAR: 'keluar', TIADA: 'tiada', BELUM: 'belum' }[x.k]]++; });
@@ -367,6 +378,12 @@
     },
     updateSettings: function (map) { if (PERANAN !== 'SUPER_ADMIN') return GAGAL('Hanya Super Admin boleh mengubah tetapan ini.'); Object.keys(map).forEach(function (k) { SET[k] = String(map[k]); }); return { ok: true, data: { updated: Object.keys(map).length } }; },
     listUsers: function () { return { ok: true, data: STAF }; },
+    getSusunanJawatan: function () { if (PERANAN !== 'SUPER_ADMIN') return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN');
+      var kira = SUSUN_D.map(function () { return []; }); STAF.forEach(function (u) { var g = kumpD(u); if (kira[g]) kira[g].push(u.name); });
+      return { ok: true, data: { lalai: !SET.SUSUNAN_JAWATAN, susunan: SUSUN_D.map(function (x, i) { return { id: x.id, l: x.l, k: x.k, bil: kira[i].length, contoh: kira[i].slice(0, 3) }; }) } }; },
+    simpanSusunanJawatan: function (v) { if (PERANAN !== 'SUPER_ADMIN') return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN');
+      if (v !== 'LALAI') { SUSUN_D = v.map(function (x) { return { id: x.id, l: x.l, k: x.k }; }); SET.SUSUNAN_JAWATAN = JSON.stringify(SUSUN_D); } else { SET.SUSUNAN_JAWATAN = ''; }
+      susunD(); return fns.getSusunanJawatan(); },
     getKeberadaanSaya: function () { var me = aku().userId; return { ok: true, data: KEB.filter(function (k) { return k.USER_ID === me; }) }; },
     getKeberadaanSemua: function (from, to) {
       if (PERANAN === 'GURU' || PERANAN === 'PPM') return GAGAL('Anda tidak mempunyai kebenaran.');

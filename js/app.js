@@ -179,6 +179,7 @@
     edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    up: '<path d="m6 15 6-6 6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
     star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     fp: '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
@@ -1261,7 +1262,7 @@
     seg.style.gridTemplateColumns = 'repeat(' + kats.length + ',1fr)';
     seg.innerHTML = kats.map(function (k) { return '<button data-f="' + k[0] + '" class="' + (S.e1f === k[0] ? 'on' : '') + '"><b>' + kira(k[0]) + '</b>' + k[1] + '</button>'; }).join('');
     var rows = d.staf.filter(function (x) { return x.k === S.e1f && (!S.e1q || x.n.toLowerCase().indexOf(S.e1q) !== -1); });
-    rows.sort(function (a, b) { return S.e1f === 'SEKOLAH' ? String(a.m).localeCompare(String(b.m)) : a.n.localeCompare(b.n); });
+    rows.sort(function (a, b) { return bandingRank(a, b, a.rk, b.rk, a.n, b.n); });   // v1.7.3: hierarki jawatan
     sh.innerHTML = rows.length ? rows.map(function (x) {
       var kanan = x.k === 'SEKOLAH' ? '<div class="tm' + (x.l ? ' late' : '') + '">' + esc(x.m) + '<small>' + (x.l ? 'lewat' : 'masuk') + '</small></div>'
         : x.k === 'BALIK' ? '<div class="tm">' + esc(x.o) + '<small>balik</small></div>' : '';
@@ -1692,6 +1693,56 @@
     });
   }
 
+  /* ======================================================================
+     v1.7.3 (pelayan v5.1.3): SUSUNAN NAMA IKUT HIERARKI JAWATAN
+     Pelayan menghantar senarai mengikut hierarki (GB → PK → guru khusus → guru A–Z → staf sokongan)
+     dan RANK / rk bagi setiap staf. Super Admin mengubah urutan & kata kunci di sini.
+     ====================================================================== */
+  function bandingRank(a, b, ra, rb, na, nb) { return ((ra || 99999) - (rb || 99999)) || String(na || '').localeCompare(String(nb || '')); }
+  function barisSusunan() {
+    if (peranan() !== 'SUPER_ADMIN' || !S.set || !('SUSUNAN_JAWATAN' in S.set)) return '';
+    return '<div class="sec">Susunan nama</div><div class="rows"><button class="row" id="tSusun"><span class="ic">' + ic('list') + '</span><span class="tx"><b>Susunan jawatan</b><span>' +
+      (String(S.set.SUSUNAN_JAWATAN || '').trim() ? 'Diubah suai' : 'Lalai') + ': GB → PK → guru khusus → guru A–Z → staf sokongan</span></span>' + ic('chevR') + '</button></div>';
+  }
+  function editorSusunan() {
+    var data = null;
+    var lukis = function (ov) {
+      var s = data.susunan;
+      $('#sjL', ov).innerHTML = s.map(function (x, i) {
+        return '<div class="sjr"><span class="no">' + (i + 1) + '</span><div class="tx"><b>' + esc(x.l) + '</b><span>' + (x.id === 'LAIN' ? 'Jawatan yang tidak sepadan dengan mana-mana kata kunci' : esc(x.k || '—')) + '</span>' +
+          (x.bil ? '<em>' + x.bil + ' staf' + (x.contoh && x.contoh.length ? ': ' + esc(x.contoh.map(namaPendek).join(', ')) + (x.bil > x.contoh.length ? '…' : '') : '') + '</em>' : '<em class="kosong">Tiada staf</em>') + '</div>' +
+          '<div class="ab"><button class="ib" data-n="' + i + '" data-d="-1" aria-label="Naik"' + (i ? '' : ' disabled') + '>' + ic('up') + '</button><button class="ib" data-n="' + i + '" data-d="1" aria-label="Turun"' + (i < s.length - 1 ? '' : ' disabled') + '>' + ic('down') + '</button>' +
+          (x.id === 'LAIN' ? '' : '<button class="ib" data-e="' + i + '" aria-label="Ubah kata kunci">' + ic('edit') + '</button>') + '</div></div>';
+      }).join('');
+    };
+    lembaran('Susunan jawatan', '<p class="fnote" style="margin-top:0">Nama disusun ikut urutan di bawah; dalam setiap jawatan, A–Z (gelaran EN / PN / HJ / DR diabaikan). Jawatan dikenal pasti daripada lajur <b>Jawatan</b> menggunakan kata kunci.</p>' +
+      '<div id="sjL"><div class="none">' + ic('loader') + 'Memuatkan…</div></div><div class="msg err" id="sjErr"></div>' +
+      '<div class="row2" style="margin-top:12px"><button class="btn ghost" id="sjLalai">Kembali ke lalai</button><button class="btn gold" id="sjSimpan">' + ic('check') + 'Simpan</button></div>', function (ov) {
+        api('getSusunanJawatan').then(function (r) { if (!r.ok) { $('#sjErr', ov).textContent = r.message; return; } data = r.data; lukis(ov); });
+        $('#sjL', ov).onclick = function (e) {
+          var b = e.target.closest('button'); if (!b || !data) return;
+          var s = data.susunan;
+          if (b.hasAttribute('data-d')) { var i = +b.getAttribute('data-n'), j = i + (+b.getAttribute('data-d')); if (j < 0 || j >= s.length) return; var t = s[i]; s[i] = s[j]; s[j] = t; vibrate(6); lukis(ov); return; }
+          if (b.hasAttribute('data-e')) {
+            var x = s[+b.getAttribute('data-e')];
+            var baru = window.prompt('Kata kunci untuk "' + x.l + '" (pisahkan dengan koma). Padanan tidak sensitif huruf besar/kecil.', x.k || '');
+            if (baru !== null) { x.k = baru.trim(); lukis(ov); }
+          }
+        };
+        var hantar = function (nilai, btn) {
+          btn.disabled = true;
+          api('simpanSusunanJawatan', nilai).then(function (r) {
+            btn.disabled = false;
+            if (!r.ok) { $('#sjErr', ov).textContent = r.message; return; }
+            data = r.data; lukis(ov); S.set.SUSUNAN_JAWATAN = data.lalai ? '' : '1';
+            toast(data.lalai ? 'Susunan jawatan kembali ke lalai.' : 'Susunan jawatan disimpan. Senarai disusun semula selepas dimuat semula.');
+          }).catch(function (e2) { btn.disabled = false; if (!e2.senyap) $('#sjErr', ov).textContent = e2.message; });
+        };
+        $('#sjSimpan', ov).onclick = function () { if (data) hantar(data.susunan.map(function (x) { return { id: x.id, l: x.l, k: x.k }; }), this); };
+        $('#sjLalai', ov).onclick = function () { hantar('LALAI', this); };
+      });
+  }
+
   /* ---------------- Notis privasi lokasi (sekali sahaja) ---------------- */
   function notisPrivasi() {
     if (ls.get('hadir_privasi_v1')) return;
@@ -1833,7 +1884,7 @@
           };
           seg('#fUntuk', function (v) {
             $('#fStaf', sh).hidden = v !== 'LAIN';
-            if (v === 'LAIN' && !staf.length) api('listUsers').then(function (r) { staf = (r.ok ? r.data || [] : []).map(function (u) { return { userId: u.userId || u.USER_ID, name: String(u.name || u.NAME || ''), status: u.status || u.STATUS, role: u.role || u.ROLE, position: u.position || u.POSITION || '' }; }).filter(function (u) { return u.status !== 'TIDAK_AKTIF'; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); lukisStaf(); });
+            if (v === 'LAIN' && !staf.length) api('listUsers').then(function (r) { staf = (r.ok ? r.data || [] : []).map(function (u) { return { userId: u.userId || u.USER_ID, name: String(u.name || u.NAME || ''), status: u.status || u.STATUS, role: u.role || u.ROLE, position: u.position || u.POSITION || '' }; }).filter(function (u) { return u.status !== 'TIDAK_AKTIF'; }); lukisStaf(); });   // v1.7.3: susunan hierarki dari pelayan
           });
           $('#fCari', sh).oninput = lukisStaf;
           $('#fPick', sh).onchange = function (e) { if (e.target.value) { if (e.target.checked) pilih[e.target.value] = 1; else delete pilih[e.target.value]; } $('#fPickN', sh).textContent = Object.keys(pilih).length + ' dipilih'; };
@@ -1919,7 +1970,7 @@
       '<label class="row"><span class="tx"><b>Papar ucapan bila lewat</b><span>Jika Tidak, skrin lewat tanpa ucapan</span></span>' + swH('PWA_UCAPAN_LEWAT', 'TIDAK') + '</label>' +
       '<label class="row"><span class="tx"><b>Papar tarikh Hijrah</b><span>Panel jam, skrin berjaya & kalendar</span></span>' + swH('PWA_HIJRAH', 'YA') + '</label>' +
       '</div><div class="sec">Tarikh Hijrah</div><div class="rows">' + barisHijrah(segH) +
-      '</div>' + barisSuisF3(segH) + (S.set && ('PWA_PENGUMUMAN_SENARAI' in S.set) ? '<div data-bila="CIRI_PENGUMUMAN=HIDUP">' + barisUmumTetapan() + '</div>' : '<div class="sec">Pengumuman skrin Utama</div><div class="rows"><div class="row col"><textarea class="inp sm ta" id="t_PWA_PENGUMUMAN" data-k="PWA_PENGUMUMAN" maxlength="240" placeholder="Kosongkan untuk sembunyi">' + esc(tetapan('PWA_PENGUMUMAN', '')) + '</textarea></div></div>') +
+      '</div>' + barisSuisF3(segH) + barisSusunan() + (S.set && ('PWA_PENGUMUMAN_SENARAI' in S.set) ? '<div data-bila="CIRI_PENGUMUMAN=HIDUP">' + barisUmumTetapan() + '</div>' : '<div class="sec">Pengumuman skrin Utama</div><div class="rows"><div class="row col"><textarea class="inp sm ta" id="t_PWA_PENGUMUMAN" data-k="PWA_PENGUMUMAN" maxlength="240" placeholder="Kosongkan untuk sembunyi">' + esc(tetapan('PWA_PENGUMUMAN', '')) + '</textarea></div></div>') +
       barisPentadbir(swH, segH) + barisPdfTetapan() +
       '<div class="sec">Jenis keberadaan</div><div class="rows">' +
       '<div class="row col"><label class="tx" for="t_JENIS_BERTUGAS_LUAR"><b>Bertugas di luar</b><span>Pisah dengan koma</span></label><textarea class="inp sm ta" id="t_JENIS_BERTUGAS_LUAR" data-k="JENIS_BERTUGAS_LUAR">' + esc(senaraiJenis('LUAR').join(', ')) + '</textarea></div>' +
@@ -1953,6 +2004,7 @@
     };
     if (ciri('IKAT_PERANTI') !== 'MATI') muatPeranti();
     ikatUmumTetapan(); ikatPentadbirTetapan();   // v1.6
+    if ($('#tSusun')) $('#tSusun').onclick = function () { editorSusunan(); };   // v1.7.3
   }
   /** Bahagian Tarikh Hijrah dalam Tetapan: sumber JAKIM / kiraan, status segerak, butang segerak. */
   function barisHijrah(segH) {
