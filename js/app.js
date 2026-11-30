@@ -1021,6 +1021,14 @@
     return (v === undefined || v === null || String(v).trim() === '') ? lalai : String(v);
   }
   function peranan() { return (S.bundle && S.bundle.session && S.bundle.session.user && S.bundle.session.user.role) || ''; }
+  /** v1.7.1: seragamkan masa kepada JJ:MM ('08:15:00', '8:15', '0.34375' → '08:15'); '' jika bukan masa. */
+  function jamN(v) {
+    var t = String(v == null ? '' : v).trim(), m;
+    if (/^0?\.\d+$/.test(t)) { var x = Math.round(parseFloat(t) * 1440) % 1440; return ('0' + Math.floor(x / 60)).slice(-2) + ':' + ('0' + x % 60).slice(-2); }
+    m = t.match(/^(\d{1,2})[:.](\d{2})(?::\d{2}(?:\.\d+)?)?\s*(AM|PM|PG|PTG)?$/i); if (!m) return '';
+    var h = +m[1], ap = (m[3] || '').toUpperCase(); if ((ap === 'PM' || ap === 'PTG') && h < 12) h += 12; if ((ap === 'AM' || ap === 'PG') && h === 12) h = 0;
+    return h > 23 || +m[2] > 59 ? '' : ('0' + h).slice(-2) + ':' + m[2];
+  }
   function ciri(k, lalai) { return tetapan(k, lalai || 'MATI').toUpperCase(); }
   /** Tab Keberadaan: dibuka untuk semua bila suis HIDUP; dalam percubaan hanya Super Admin. */
   function bolehKeb() { return ciri('CIRI_KEBERADAAN_GURU') === 'HIDUP' || peranan() === 'SUPER_ADMIN'; }
@@ -1390,7 +1398,7 @@
     if (!S.set || !('RINGKASAN_AKTIF' in S.set)) return '';
     return '<div data-bila="RINGKASAN_AKTIF=YA"><div class="sec">Ringkasan harian Pentadbir</div><div class="rows">' +
       '<div class="row col"><div class="rhd"><span class="tx"><b>Saluran</b><span>E-mel: ke e-mel penerima · App: notifikasi loceng</span></span></div>' + segH('RINGKASAN_SALURAN', [['EMEL', 'E-mel'], ['APP', 'App'], ['KEDUA', 'Kedua']], 'KEDUA') + '</div>' +
-      '<div class="row"><span class="ic">' + ic('clock') + '</span><label class="tx" for="t_RINGKASAN_MASA"><b>Masa hantar</b><span>Selepas waktu masuk tamat</span></label><input class="inp sm jamw" type="time" id="t_RINGKASAN_MASA" data-k="RINGKASAN_MASA" value="' + esc(tetapan('RINGKASAN_MASA', '08:15')) + '"></div>' +
+      '<div class="row"><span class="ic">' + ic('clock') + '</span><label class="tx" for="t_RINGKASAN_MASA"><b>Masa hantar</b><span>Selepas waktu masuk tamat</span></label><input class="inp sm jamw" type="time" id="t_RINGKASAN_MASA" data-k="RINGKASAN_MASA" value="' + esc(jamN(tetapan('RINGKASAN_MASA', '08:15')) || '08:15') + '"></div>' +
       '<div class="row col"><span class="tx"><b>Penerima</b><span>Ketik untuk pilih. Tiada pilihan = semua Pentadbir</span></span><div class="pen" id="tPen"><span class="off">Memuatkan…</span></div>' +
       '<input type="hidden" class="inp" data-k="RINGKASAN_PENERIMA" id="t_RINGKASAN_PENERIMA" value="' + esc(tetapan('RINGKASAN_PENERIMA', '')) + '"></div>' +
       '<div class="row col"><span class="tx"><b>Pratonton & ujian</b><span id="tRingSt">Ujian dihantar kepada anda sahaja, ikut saluran yang disimpan.</span></span><div class="row2"><button class="btn sm ghost" id="tRingPra">' + ic('chart') + 'Pratonton</button><button class="btn sm" id="tRingUji">' + ic('mail') + 'Hantar ujian</button></div></div>' +
@@ -1930,6 +1938,9 @@
       [].forEach.call(document.querySelectorAll('#pg input.inp[data-k], #pg textarea[data-k]'), function (i) { map[i.getAttribute('data-k')] = i.value.trim(); });
       [].forEach.call(document.querySelectorAll('#pg .sw input[data-k]'), function (i) { map[i.getAttribute('data-k')] = i.checked ? 'YA' : 'TIDAK'; });
       Object.keys(map).forEach(function (k) { if (!S.set || !(k in S.set)) delete map[k]; });   // v1.2.3: hanya tetapan yang wujud di pelayan
+      // v1.7.1: hantar yang BERUBAH sahaja, supaya nilai lama yang rosak di Sheet tidak menghalang simpanan tetapan lain
+      Object.keys(map).forEach(function (k) { var a = String(S.set[k] == null ? '' : S.set[k]).trim(), b = String(map[k]); if (a === b || (jamN(a) && jamN(a) === jamN(b))) delete map[k]; });
+      if (!Object.keys(map).length) { msg.className = 'msg'; msg.textContent = 'Tiada perubahan untuk disimpan.'; return; }
       btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Menyimpan…';
       api('updateSettings', map).then(function (r) {
         btn.disabled = false;
