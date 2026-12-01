@@ -221,10 +221,24 @@
   /* ======================================================================
      SAMBUNGAN PELAYAN
      ====================================================================== */
+  /** v1.8.1: pelayan lambat (cth Apps Script "sejuk" pada awal pagi) → cuba sekali lagi secara automatik,
+   *  HANYA untuk permintaan yang selamat diulang (baca sahaja & log masuk). Daftar masuk/keluar & simpan tidak diulang. */
+  var CUBA_SEMULA_FN = /^(get|senarai|list|cari)/i;
+  function bolehUlang(op, data) {
+    return op === 'info' || op === 'masuk' || op === 'bio' || (op === 'api' && CUBA_SEMULA_FN.test(String((data || {}).fn || '')));
+  }
   function panggil(op, data) {
     if (DEMO) return window.HADIR_DEMO.handle(op, data || {});
+    if (!bolehUlang(op, data)) return panggilSekali(op, data, 35000);
+    return panggilSekali(op, data, 25000).catch(function (e) {
+      if (!e || !e.rangkaian || (e.kod !== 'MASA_TAMAT' && e.kod !== 'RANGKAIAN') || !navigator.onLine) throw e;
+      try { toast('Pelayan lambat. Mencuba semula…'); } catch (x) {}
+      return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return panggilSekali(op, data, 40000); });
+    });
+  }
+  function panggilSekali(op, data, ms) {
     var ctl = ('AbortController' in window) ? new AbortController() : null;
-    var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 35000);
+    var tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
     return fetch(C.API_URL + (C.API_URL.indexOf('?') < 0 ? '?' : '&') + 'aksi=pwa', {
       method: 'POST', redirect: 'follow', cache: 'no-store', credentials: 'omit',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2638,6 +2652,8 @@
       barisPentadbir(swH, segH) + barisPdfTetapan() + barisFasa4(swH, segH) +
       barisJenisKeb() +
       barisRelief(swH, segH) +
+      '<div id="tSsoW" hidden><div class="sec">Portal SSO</div><div class="rows"><div class="row col hjst"><span class="tx"><b>Salinan tempatan Portal SSO</b><span id="tSsoSt">Menyemak…</span></span>' +
+        '<button class="btn sm ghost" id="tSsoBtn">' + ic('refresh') + 'Segerakan sekarang</button></div></div></div>' +
       '<div id="tPeranti"></div>' +
       '<div class="savebar"><span class="msg" id="tMsg"></span><button class="btn block gold" id="tSimpan">' + ic('check') + 'Simpan tetapan</button></div></div>';
     $('#tBack').onclick = function () { pergi('profil'); };
@@ -2668,6 +2684,28 @@
     if (ciri('IKAT_PERANTI') !== 'MATI') muatPeranti();
     ikatUmumTetapan(); ikatPentadbirTetapan();   // v1.6
     if ($('#tSusun')) $('#tSusun').onclick = function () { editorSusunan(); };   // v1.7.3
+    statusSso();   // v1.8.1
+  }
+  /** v1.8.1: status salinan tempatan Portal SSO (pelayan v5.2, SsoCermin.gs). Pelayan lama: bahagian kekal tersembunyi. */
+  function statusSso() {
+    var lukis = function (d) {
+      if (!$('#tSsoSt')) return;
+      $('#tSsoW').hidden = false;
+      if (!d.aktif) { $('#tSsoSt').textContent = 'AUTH_DB_ID tiada: Portal SSO tidak digunakan.'; $('#tSsoBtn').hidden = true; return; }
+      var t = d.ada ? d.staf + ' staf · disegerak ' + d.masa + (d.ubah ? ' · berubah ' + d.ubah : '') : 'Belum ada salinan.';
+      t += ' · automatik setiap 5 minit (6:00 pagi–7:00 malam)' + (d.pencetus ? '' : ' · PENCETUS TIADA');
+      $('#tSsoSt').innerHTML = (d.lewat || d.ralat || !d.pencetus ? '<b class="bad">' + esc(d.ralat ? 'Segerak terakhir gagal: ' + d.ralat : (d.ada ? 'Salinan lewat (' + d.umurMinit + ' min).' : '')) + '</b> ' : '') + esc(t) +
+        '. Log masuk PWA membaca salinan ini, bukan Sheet Portal SSO.';
+    };
+    api('getStatusSalinanSSO').then(function (r) { if (r.ok) lukis(r.data); }).catch(function () { /* pelayan lama */ });
+    if ($('#tSsoBtn')) $('#tSsoBtn').onclick = function () {
+      var btn = this; sibuk(btn, true, 'Menyegerak…');
+      api('segerakSalinanSSO').then(function (r) {
+        sibuk(btn, false);
+        if (!r.ok) { toast(r.message); return; }
+        lukis(r.data); toast(r.data.berubah ? 'Salinan Portal SSO dikemas kini.' : 'Salinan Portal SSO sudah terkini.');
+      }).catch(function (e) { sibuk(btn, false); if (!e.senyap) toast(e.message); });
+    };
   }
   /** Bahagian Tarikh Hijrah dalam Tetapan: sumber JAKIM / kiraan, status segerak, butang segerak. */
   function barisHijrah(segH) {

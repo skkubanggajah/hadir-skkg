@@ -213,6 +213,12 @@
   }
   /* v1.8: Fasa 4 (tiruan Fasa4.gs) */
   var BULAN_D = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+  var SSO_D = { masa: new Date(Date.now() - 3 * 60000) };
+  function ssoD() {
+    var m = SSO_D.masa, p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var f = p(m.getDate()) + '/' + p(m.getMonth() + 1) + '/' + m.getFullYear() + ' ' + p(m.getHours()) + ':' + p(m.getMinutes());
+    return { aktif: true, ada: true, staf: STAF.length, masa: f, ubah: '', umurMinit: Math.round((Date.now() - m) / 60000), lewat: false, ralat: '', pencetus: true, terus: true };
+  }
   var PDPA_V = 1, PDPA_AKUI = !/[?&]pdpa=1/.test(location.search), PDPA_TEKS = '', BUKU_D = {};
   function notisD() {
     return PDPA_TEKS || ('SK Kubang Gajah memproses data peribadi anda dalam SKKG eHadir bagi tujuan rekod kehadiran rasmi.\n## Data yang dikumpul\n- Nama, jawatan dan No. MyKad (dipaparkan bertopeng)\n- Masa daftar masuk / keluar dan keluar sekolah\n- Lokasi GPS **semasa menekan butang daftar sahaja**\n- Jenis telefon & pelayar\n' +
@@ -608,6 +614,8 @@
     getNotisPrivasi: function () { return { ok: true, data: { versi: PDPA_V, teks: notisD(), perlu: !PDPA_AKUI } }; },
     akuiNotisPrivasi: function (v) { if (+v !== PDPA_V) return GAGAL('Notis privasi telah dikemas kini. Muat semula dan baca versi terkini.'); PDPA_AKUI = true; return { ok: true, data: { versi: PDPA_V, perlu: false } }; },
     simpanNotisPrivasi: function (teks) { if (PERANAN !== 'SUPER_ADMIN') return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); PDPA_TEKS = String(teks || ''); PDPA_V++; PDPA_AKUI = false; return fns.getStatusPdpa(); },
+    getStatusSalinanSSO: function () { if (PERANAN !== 'SUPER_ADMIN') return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.'); return { ok: true, data: ssoD() }; },
+    segerakSalinanSSO: function () { if (PERANAN !== 'SUPER_ADMIN') return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.'); SSO_D.masa = new Date(); return { ok: true, data: Object.assign(ssoD(), { berubah: false }) }; },
     getStatusPdpa: function () { if (PERANAN !== 'SUPER_ADMIN') return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); var th = +SET.PDPA_TAHUN || 5;
       return { ok: true, data: { tahun: th, audit: 7, had: (+T.slice(0, 4) - th) + T.slice(4), status: {}, notis: { versi: PDPA_V, teks: notisD(), lalai: !PDPA_TEKS, jumlah: STAF.length, akui: STAF.length - 2 + (PDPA_AKUI ? 1 : 0), belum: ['Lotfi bin Latif', 'Azizah binti Aziz'].concat(PDPA_AKUI ? [] : [aku().name]).slice(0, PDPA_AKUI ? 1 : 3) } } }; },
     pratontonArkib: function () { var th = +SET.PDPA_TAHUN || 5, had = (+T.slice(0, 4) - th) + T.slice(4); return { ok: true, data: { jumlah: 0, masa: today(), perincian: ['ATTENDANCE', 'MOVEMENT', 'LEAVE_REQUESTS', 'CORRECTION_REQUESTS', 'DEVICE_LOG', 'NOTIFICATIONS', 'RELIEF'].map(function (s) { return { sheet: s, bil: 0, had: had }; }).concat([{ sheet: 'AUDIT_LOG', bil: 0, had: (+T.slice(0, 4) - Math.max(th, 7)) + T.slice(4) }]) } }; },
