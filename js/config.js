@@ -5,7 +5,7 @@
  */
 window.HADIR_CONFIG = {
   // URL web app SKKG eHadir (Deploy › Manage deployments › Web app URL, berakhir /exec)
-  API_URL: 'https://script.google.com/macros/s/AKfycbyCdRcjZEZ-Pl7_zlOpIW0PjMbhpe-M0oQw0v3XT_l-dqMEuv-wyY7hu3IspXhkE7MCmg/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwPY3CycHW9ZNBXNyBmyf57c3EnM33U5yl2UVqVnF4P7YxylMe_1PZjPzC-j-74AU_d/exec',
 
   // Minta PIN semula selepas aplikasi tidak digunakan sekian minit (sama seperti web app)
   REHAT_MINIT: 15,
@@ -16,5 +16,5 @@ window.HADIR_CONFIG = {
   // Zon waktu sekolah (jam paparan disegerakkan dengan masa pelayan)
   ZON_WAKTU: 'Asia/Kuala_Lumpur',
 
-  VERSI: '1.8.1'
+  VERSI: '1.8.2'
 };
