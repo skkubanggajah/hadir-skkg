@@ -346,8 +346,8 @@
 
   function skrinPin(mesej) {
     S.pin = '';
-    var nama = ls.get(K.NAMA) || '';
     var diingat = ls.get(K.MYKAD) === S.mykad;
+    var nama = diingat ? (ls.get(K.NAMA) || '') : '';   // v1.9.1: nama tersimpan hanya untuk No. MyKad yang sama (selepas Tukar)
     kulitLogin(
       '<h2>' + (diingat && nama ? 'Selamat kembali' : 'Masukkan PIN') + '</h2><p class="lead">PIN 6 digit Portal SSO anda.</p>' + notaPintu() +
       '<div class="who"><div class="av">' + (nama ? esc(inisial(nama)) : ic('user')) + '</div><div><b' + (nama ? gayaNama(nama, SZ_WHO) : '') + '>' + esc(nama || 'No. MyKad') + '</b><span>' + esc(topeng(S.mykad)) + '</span></div>' +
@@ -1875,7 +1875,7 @@
     if (ls.get('hadir_privasi_v1')) return;
     setTimeout(function () {
       if (document.getElementById('ov')) return;
-      lembaran('Privasi lokasi anda', '<div class="stage"><div class="big">' + ic('shield') + '</div><h4>Lokasi hanya dibaca klika anda menekan Daftar</h4>' +
+      lembaran('Privasi lokasi anda', '<div class="stage"><div class="big">' + ic('shield') + '</div><h4>Lokasi hanya dibaca ketika anda menekan Daftar</h4>' +
         '<p>SKKG eHadir <b>tidak menjejak</b> anda sepanjang hari. Lokasi dibaca sekali semasa daftar masuk, daftar keluar atau keluar sekejap, untuk mengesahkan anda berada di kawasan sekolah. Rekod hanya boleh dilihat oleh pentadbir sekolah.</p>' +
         '<div class="acts"><button class="btn" id="okPrivasi">Saya faham</button></div></div>', function (sh) {
           $('#okPrivasi', sh).onclick = function () { ls.set('hadir_privasi_v1', Date.now()); tutupSemua(); };
