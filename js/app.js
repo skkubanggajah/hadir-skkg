@@ -646,7 +646,7 @@
   function lukisChip(k) {
     var c = $('#gpsChip'); if (!c) return;
     var set = function (cls, ikon, teks) { c.className = 'chip ' + cls; c.innerHTML = ic(ikon) + teks; };
-    if (k === 'tanya') { set('tap', 'gps', '<span>Klik untuk benarkan lokasi<small>Wajib untuk daftar masuk / keluar</small></span>'); c.setAttribute('role', 'button'); c.onclick = function () { c.onclick = null; set('wait', 'loader', 'Menyemak lokasi…'); S.gpsWatch = null; S.gpsPerm = 'granted'; mulaGpsTerus(); }; return; }
+    if (k === 'tanya') { set('tap', 'gps', 'Klik untuk benarkan lokasi'); c.setAttribute('role', 'button'); c.onclick = function () { c.onclick = null; set('wait', 'loader', 'Menyemak lokasi…'); S.gpsWatch = null; S.gpsPerm = 'granted'; mulaGpsTerus(); }; return; }
     if (k === 'ditolak') return set('warn', 'alert', 'Lokasi disekat pada pelayar');
     if (k === 'tiada') return set('warn', 'alert', 'Telefon tiada GPS');
     if (k === 'gagal' && !S.gps) return set('wait', 'loader', 'Mencari isyarat GPS…');
