@@ -101,7 +101,8 @@
     { REQUEST_ID: 'k4b', USER_ID: 'u03', KATEGORI: 'LUAR', PUNCA_KUASA: 'ARAHAN', TYPE: 'Persiapan program', START_DATE: E, END_DATE: E, MASA_MULA: '10:30', MASA_TAMAT: '12:50', REASON: 'Persiapan di PR (selepas taklimat)', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: 'Super Admin', CREATED_AT: LEPAS },
     { REQUEST_ID: 'k4c', USER_ID: 'u04', KATEGORI: 'LUAR', PUNCA_KUASA: 'ARAHAN', TYPE: 'Persiapan program', START_DATE: E, END_DATE: E, MASA_MULA: '10:30', MASA_TAMAT: '12:50', REASON: 'Persiapan di PR (selepas taklimat)', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: 'Super Admin', CREATED_AT: LEPAS },
     { REQUEST_ID: 'k4d', USER_ID: 'u05', KATEGORI: 'LUAR', PUNCA_KUASA: 'ARAHAN', TYPE: 'Persiapan program', START_DATE: E, END_DATE: E, MASA_MULA: '10:30', MASA_TAMAT: '12:50', REASON: 'Persiapan di PR (selepas taklimat)', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: 'Super Admin', CREATED_AT: LEPAS },
-    { REQUEST_ID: 'k6', USER_ID: 'u14', KATEGORI: 'CUTI', TYPE: 'Cuti Rehat Khas', START_DATE: tambah(E, 1), END_DATE: tambah(E, 2), MASA_MULA: '', MASA_TAMAT: '', REASON: '', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '', APPROVED_BY: 'Kamarudin bin Ismail (Guru Besar)', CREATED_AT: AWAL },
+    { REQUEST_ID: 'k6', USER_ID: 'u14', KATEGORI: 'CUTI', TYPE: 'Cuti Rehat Khas', START_DATE: tambah(E, 1), END_DATE: tambah(E, 2), MASA_MULA: '', MASA_TAMAT: '', REASON: '', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '', APPROVED_BY: 'Kamarudin bin Ismail (Guru Besar)', CREATED_AT: AWAL,
+      PINDA_JENIS: 'PINDA', PINDA_STATUS: 'MENUNGGU', PINDA_MINTA: { START_DATE: tambah(E, 1), END_DATE: tambah(E, 1), MASA_MULA: '', MASA_TAMAT: '' }, PINDA_SEBAB: 'Kursus ditangguhkan, hadir hari kedua', PINDA_DIMINTA_PADA: T + 'T07:05:00' },   // v1.9
     // v1.8: Keberadaan v2 (tugas dalam, cuti sakit, temujanji, luar waktu, baharu)
     { REQUEST_ID: 'v1', USER_ID: 'u15', KATEGORI: 'DALAM', TYPE: 'Mesyuarat dalaman', START_DATE: E, END_DATE: E, MASA_MULA: '08:00', MASA_TAMAT: '10:00', REASON: 'Bilik Mesyuarat', PUNCA_KUASA: 'ARAHAN', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: 'Super Admin', CREATED_AT: AWAL },
     { REQUEST_ID: 'v2', USER_ID: 'u16', KATEGORI: 'CUTI', TYPE: 'Cuti Sakit', START_DATE: E, END_DATE: E, MASA_MULA: '', MASA_TAMAT: '', REASON: '', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '', CREATED_AT: AWAL },
@@ -110,7 +111,12 @@
     { REQUEST_ID: 'v5', USER_ID: 'u19', KATEGORI: 'CUTI', TYPE: 'Cuti Sakit', START_DATE: E, END_DATE: E, MASA_MULA: '', MASA_TAMAT: '', REASON: '', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '', CREATED_AT: semalamKerja(E) + 'T22:45:00' },
     { REQUEST_ID: 'v6', USER_ID: 'u20', KATEGORI: 'PERIBADI', TYPE: 'Urusan peribadi', START_DATE: T, END_DATE: T, MASA_MULA: '09:20', MASA_TAMAT: '11:00', REASON: 'Pejabat Tanah Kubang Pasu', SUMBER: 'SEGERA', JANGKA_KEMBALI: '11:00', KEBENARAN_DARIPADA: 'Rohani binti Mat (Penolong Kanan Pentadbiran)', MOVEMENT_ID: 'mv0', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '', CREATED_AT: T + 'T09:20:00' },
     { REQUEST_ID: 'k7', USER_ID: 'u01', KATEGORI: 'LUAR', TYPE: 'Kursus', START_DATE: tambah(E, 3), END_DATE: tambah(E, 3), MASA_MULA: '', MASA_TAMAT: '', REASON: 'Taklimat PBD Tahap 1, PPD Kubang Pasu', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '' },
-    { REQUEST_ID: 'k8', USER_ID: 'u01', KATEGORI: 'LUAR', TYPE: 'Urusan rasmi', START_DATE: T, END_DATE: T, MASA_MULA: '08:00', MASA_TAMAT: '09:30', REASON: 'Hantar dokumen PPD Kubang Pasu', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '' }
+    { REQUEST_ID: 'k8', USER_ID: 'u01', KATEGORI: 'LUAR', TYPE: 'Urusan rasmi', START_DATE: T, END_DATE: T, MASA_MULA: '08:00', MASA_TAMAT: '09:30', REASON: 'Hantar dokumen PPD Kubang Pasu', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '' },
+    // v1.9: pinda / batal selepas lulus
+    { REQUEST_ID: 'p1', USER_ID: 'u01', KATEGORI: 'CUTI', TYPE: 'Cuti Rehat Khas', START_DATE: tambah(E, 6), END_DATE: tambah(E, 7), MASA_MULA: '', MASA_TAMAT: '', REASON: '', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '', APPROVED_BY: 'Kamarudin bin Ismail (Guru Besar)', CREATED_AT: AWAL },
+    { REQUEST_ID: 'p2', USER_ID: 'u01', KATEGORI: 'CUTI', TYPE: 'Cuti Rehat Khas', START_DATE: tambah(E, 9), END_DATE: tambah(E, 10), MASA_MULA: '', MASA_TAMAT: '', REASON: '', STATUS: 'DILULUSKAN', DIDAFTAR_OLEH: '', APPROVED_BY: 'Kamarudin bin Ismail (Guru Besar)', CREATED_AT: AWAL,
+      PINDA_JENIS: 'PINDA', PINDA_STATUS: 'MENUNGGU', PINDA_MINTA: { START_DATE: tambah(E, 9), END_DATE: tambah(E, 9), MASA_MULA: '', MASA_TAMAT: '' }, PINDA_SEBAB: 'Urusan keluarga selesai sehari', PINDA_DIMINTA_PADA: AWAL },
+    { REQUEST_ID: 'p3', USER_ID: 'u01', KATEGORI: 'CUTI', TYPE: 'Cuti Rehat Khas', START_DATE: tambah(E, 13), END_DATE: tambah(E, 13), MASA_MULA: '', MASA_TAMAT: '', REASON: '', STATUS: 'MENUNGGU', DIDAFTAR_OLEH: '', CREATED_AT: AWAL }
   ];
   /* ---------------- v1.6 (pelayan v5.0): Fasa 3 pentadbir (pratonton; logik sebenar di Pentadbir.gs) ---------------- */
   var PENTADBIR_D = [{ id: 'u90', n: 'Kamarudin bin Ismail', j: 'Guru Besar' }, { id: 'u14', n: 'Rohani binti Mat', j: 'Penolong Kanan Pentadbiran' }, { id: 'u91', n: 'Zainab binti Osman', j: 'Penolong Kanan HEM' }, { id: 'u92', n: 'Hairul Anuar bin Hassan', j: 'Penolong Kanan Kokurikulum' }];
@@ -150,6 +156,8 @@
   var MENUNGGU_D = [
     { jenis: 'CUTI', id: 'm1', uid: 'u02', nama: 'Hasmawati binti Hashim', label: 'CUTI', ringkas: 'Cuti Rehat Khas · ' + tambah(T, 2).slice(8, 10) + '/' + tambah(T, 2).slice(5, 7) + '–' + tambah(T, 3).slice(8, 10) + '/' + tambah(T, 3).slice(5, 7), sebab: 'Urusan keluarga di Johor', dicipta: tambah(T, -1) + 'T16:20:00', kepada: 'Kamarudin bin Ismail', kpd: 1 },
     { jenis: 'CUTI', id: 'k4', uid: 'u06', nama: 'Muhammad Syauqi bin Zainal', label: 'LUAR', ringkas: 'Urusan rasmi · ' + E.slice(8, 10) + '/' + E.slice(5, 7) + ' · 10:00–12:00', sebab: 'SAIM', dicipta: AWAL },
+    { jenis: 'PINDA', id: 'k6', uid: 'u14', nama: 'Rohani binti Mat', label: 'PINDA', ringkas: 'Cuti Rehat Khas · ' + tambah(E, 1).slice(8, 10) + '/' + tambah(E, 1).slice(5, 7) + '–' + tambah(E, 2).slice(8, 10) + '/' + tambah(E, 2).slice(5, 7) + ' → ' + tambah(E, 1).slice(8, 10) + '/' + tambah(E, 1).slice(5, 7),
+      asal: tambah(E, 1).slice(8, 10) + '/' + tambah(E, 1).slice(5, 7) + '–' + tambah(E, 2).slice(8, 10) + '/' + tambah(E, 2).slice(5, 7), minta: tambah(E, 1).slice(8, 10) + '/' + tambah(E, 1).slice(5, 7), sebab: 'Kursus ditangguhkan, hadir hari kedua', dicipta: T + 'T07:05:00' },   // v1.9
     { jenis: 'PEMBETULAN', id: 'm3', uid: 'u10', nama: 'Mohd Hafiz bin Rahman', label: 'PEMBETULAN', ringkas: 'Rekod ' + semalamKerja(T).slice(8, 10) + '/' + semalamKerja(T).slice(5, 7) + ' · keluar 14:35', sebab: 'Terlupa daftar keluar; bertugas sehingga 14:35', dicipta: T + 'T07:40:00' }
   ];
   /* v1.8: Keberadaan v2 (tiruan Keberadaan.gs) */
@@ -493,14 +501,36 @@
     getKeberadaanSemua: function (from, to) {
       if (PERANAN === 'GURU' || PERANAN === 'PPM') return GAGAL('Anda tidak mempunyai kebenaran.');
       var rk = {}; STAF.forEach(function (u) { rk[u.userId] = u.RANK; });
-      return { ok: true, data: KEB.filter(function (k) { return k.END_DATE >= from && k.START_DATE <= to; }).map(function (k) { return Object.assign({ NAMA: nama(k.USER_ID), RANK: rk[k.USER_ID], baharu: k.SUMBER !== 'SEGERA' && String(k.CREATED_AT || '') > semalamKerja(k.START_DATE) + 'T' + SET.RELIEF_TUTUP + ':00' }, k); }) };
+      return { ok: true, data: KEB.filter(function (k) { return (k.END_DATE >= from && k.START_DATE <= to) || k.PINDA_STATUS === 'MENUNGGU' || k.STATUS === 'MENUNGGU'; }).map(function (k) { return Object.assign({ NAMA: nama(k.USER_ID), RANK: rk[k.USER_ID], baharu: k.SUMBER !== 'SEGERA' && String(k.CREATED_AT || '') > semalamKerja(k.START_DATE) + 'T' + SET.RELIEF_TUTUP + ':00' }, k); }) };
     },
     batalKeberadaan: function (rid) {
       var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0]; if (!k) return GAGAL('Rekod tidak ditemui.');
       if (k.USER_ID !== aku().userId && !adminD()) return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN');
       if (k.STATUS === 'DIBATALKAN' || k.STATUS === 'DITOLAK') return GAGAL('Rekod ini sudah ' + (k.STATUS === 'DITOLAK' ? 'ditolak' : 'dibatalkan') + '.');
       if ((k.END_DATE || k.START_DATE) < today()) return GAGAL('Rekod yang telah berlalu tidak boleh dibatalkan.');
-      k.STATUS = 'DIBATALKAN'; k.APPROVED_BY = 'Dibatalkan oleh ' + aku().name; return { ok: true, data: { status: 'DIBATALKAN' } };
+      if (k.STATUS === 'DILULUSKAN' && !(adminD() && k.USER_ID !== aku().userId)) return GAGAL('Rekod ini sudah diluluskan. Gunakan "Mohon batal" supaya Pentadbir dapat meluluskannya.');   // v1.9
+      k.STATUS = 'DIBATALKAN'; k.APPROVED_BY = (k.USER_ID === aku().userId ? 'Ditarik balik oleh ' : 'Dibatalkan oleh ') + aku().name; if (k.PINDA_STATUS === 'MENUNGGU') k.PINDA_STATUS = 'DIBATALKAN'; return { ok: true, data: { status: 'DIBATALKAN' } };
+    },
+    /* v1.9 (pelayan v5.3): pinda / batal selepas lulus */
+    mohonPindaKeberadaan: function (rid, p) {
+      var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0]; if (!k || k.USER_ID !== aku().userId) return GAGAL('Rekod tidak ditemui.');
+      if (k.STATUS !== 'DILULUSKAN') return GAGAL('Permohonan ini belum diluluskan. Tarik balik dan hantar semula jika perlu diubah.');
+      if (k.PINDA_STATUS === 'MENUNGGU') return GAGAL('Permohonan pinda/batal sebelum ini masih menunggu keputusan.');
+      if (String(p.sebab || '').trim().length < 3) return GAGAL('Sila nyatakan sebab.');
+      var baru = null;
+      if (p.jenis !== 'BATAL') { baru = { START_DATE: p.mula, END_DATE: p.tamat || p.mula, MASA_MULA: p.masaMula || '', MASA_TAMAT: p.masaTamat || '' }; if (baru.END_DATE < baru.START_DATE) return GAGAL('Tarikh tamat mesti sama atau selepas tarikh mula.'); }
+      k.PINDA_JENIS = p.jenis === 'BATAL' ? 'BATAL' : 'PINDA'; k.PINDA_STATUS = 'MENUNGGU'; k.PINDA_MINTA = baru; k.PINDA_SEBAB = p.sebab; k.PINDA_DIMINTA_PADA = today() + 'T' + nowT();
+      var f = function (v) { return v.START_DATE.slice(8, 10) + '/' + v.START_DATE.slice(5, 7) + (v.END_DATE !== v.START_DATE ? '–' + v.END_DATE.slice(8, 10) + '/' + v.END_DATE.slice(5, 7) : ''); };
+      MENUNGGU_D.push({ jenis: 'PINDA', id: rid, uid: k.USER_ID, nama: aku().name, label: k.PINDA_JENIS, ringkas: k.TYPE + ' · ' + f(k) + ' → ' + (baru ? f(baru) : 'batal'), asal: f(k), minta: baru ? f(baru) : 'Dibatalkan', sebab: p.sebab, dicipta: k.PINDA_DIMINTA_PADA });
+      return { ok: true, data: { pinda: 'MENUNGGU', jenis: k.PINDA_JENIS } };
+    },
+    tarikBalikPinda: function (rid) { var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0]; if (!k || k.PINDA_STATUS !== 'MENUNGGU') return GAGAL('Tiada permohonan pinda/batal yang menunggu.'); k.PINDA_STATUS = 'DIBATALKAN'; var i = MENUNGGU_D.findIndex(function (x) { return x.id === rid && x.jenis === 'PINDA'; }); if (i !== -1) MENUNGGU_D.splice(i, 1); return { ok: true, data: { pinda: 'DIBATALKAN' } }; },
+    pindaKeberadaanTerus: function (rid, p) {
+      if (!adminD()) return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN');
+      var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0]; if (!k) return GAGAL('Rekod tidak ditemui.');
+      k.PINDA_ASAL = { START_DATE: k.START_DATE, END_DATE: k.END_DATE, MASA_MULA: k.MASA_MULA, MASA_TAMAT: k.MASA_TAMAT };
+      k.START_DATE = p.mula; k.END_DATE = p.tamat || p.mula; k.MASA_MULA = p.masaMula || ''; k.MASA_TAMAT = p.masaTamat || ''; k.PINDA_JENIS = 'PINDA'; k.PINDA_STATUS = 'DILULUSKAN'; k.PINDA_OLEH = aku().name;
+      return { ok: true, data: { pinda: 'DILULUSKAN' } };
     },
     getRekodKeberadaan: function (b, uid, kat) {
       if (!adminD()) return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN');
@@ -555,7 +585,15 @@
     senaraiCapJari: function () { return { ok: true, data: BIO_D ? [{ bioId: BIO_D.bioId, label: BIO_D.label, dicipta: today() }] : [] }; },
     batalCapJari: function (bid) { if (BIO_D && BIO_D.bioId === bid) { BIO_D = null; try { localStorage.removeItem('hadir_demo_bio'); } catch (e) {} } return { ok: true, data: true }; },
     getMenungguKelulusan: function () { return adminD() ? { ok: true, data: menungguD() } : GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN'); },
-    putuskanPermohonan: function (jenis, rid, kep) { var i = MENUNGGU_D.findIndex(function (x) { return x.id === rid; }); if (i === -1) return GAGAL('Permohonan ini telah diputuskan.'); MENUNGGU_D.splice(i, 1); var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0]; if (k) k.STATUS = kep; return { ok: true, data: menungguD() }; },
+    putuskanPermohonan: function (jenis, rid, kep) {
+      var i = MENUNGGU_D.findIndex(function (x) { return x.id === rid && (jenis !== 'PINDA' || x.jenis === 'PINDA'); }); if (i === -1) return GAGAL('Permohonan ini telah diputuskan.'); MENUNGGU_D.splice(i, 1);
+      var k = KEB.filter(function (x) { return x.REQUEST_ID === rid; })[0];
+      if (k && jenis === 'PINDA') {   // v1.9
+        if (kep === 'DILULUSKAN') { k.PINDA_ASAL = { START_DATE: k.START_DATE, END_DATE: k.END_DATE, MASA_MULA: k.MASA_MULA, MASA_TAMAT: k.MASA_TAMAT }; if (k.PINDA_JENIS === 'BATAL') k.STATUS = 'DIBATALKAN'; else if (k.PINDA_MINTA) { k.START_DATE = k.PINDA_MINTA.START_DATE; k.END_DATE = k.PINDA_MINTA.END_DATE; k.MASA_MULA = k.PINDA_MINTA.MASA_MULA; k.MASA_TAMAT = k.PINDA_MINTA.MASA_TAMAT; } }
+        k.PINDA_STATUS = kep; k.PINDA_OLEH = PENTADBIR_D[0].n + ' (Guru Besar)';
+      } else if (k) k.STATUS = kep;
+      return { ok: true, data: menungguD() };
+    },
     getRingkasanHarian: function () {
       if (!adminD()) return GAGAL('Anda tidak mempunyai kebenaran untuk tindakan ini.', 'FORBIDDEN');
       var d = ringkasanD();
