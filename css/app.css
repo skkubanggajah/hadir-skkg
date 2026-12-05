@@ -1221,3 +1221,20 @@ html[data-theme="dark"] .kat4 .k.on{background:rgba(255,255,255,.06)}
 .pindaq .ab.sb{font-style:italic}
 .e2i .pindaq{margin:4px 0 10px;padding:10px 12px;border-radius:10px;background:var(--line-2)}
 .rows > button.row{width:100%;text-align:left}
+
+/* v1.9.2: skrin log masuk / PIN muat satu skrin telefon tanpa skrol (saiz ikut tinggi skrin) */
+.login{padding-top:calc(var(--safe-t) + clamp(12px, 3.2vh, 34px));padding-bottom:calc(var(--safe-b) + clamp(8px, 1.6vh, 20px))}
+.login{padding-top:calc(var(--safe-t) + clamp(12px, 3.2dvh, 34px));padding-bottom:calc(var(--safe-b) + clamp(8px, 1.6dvh, 20px))}
+.brand img{width:clamp(52px, calc(13vh - 18px), 108px);height:clamp(52px, calc(13vh - 18px), 108px);box-shadow:0 0 0 clamp(4px,.9vh,8px) rgba(201,162,39,.12),0 14px 34px rgba(0,0,0,.35)}
+.brand img{width:clamp(52px, calc(13dvh - 18px), 108px);height:clamp(52px, calc(13dvh - 18px), 108px)}
+.brand h1{font-size:clamp(22px, 3.4vh, 27px);margin:clamp(8px, 1.8vh, 16px) 0 3px}
+.brand .sub{font-size:clamp(12.5px, 1.7vh, 14px)}
+.lcard{margin-top:clamp(12px, 2.8vh, 26px);padding:clamp(16px, 2.6vh, 24px) 20px clamp(12px, 1.9vh, 18px)}
+.who{margin:clamp(10px, 1.7vh, 16px) 0 4px;padding:clamp(8px, 1.3vh, 12px) 12px}
+.dots{margin:clamp(12px, 2.3vh, 22px) 0 6px}
+.keypad{gap:clamp(7px, 1.1vh, 10px)}
+.keypad button{height:clamp(44px, 6.6vh, 58px)}
+.keypad button{height:clamp(44px, 6.6dvh, 58px)}
+.lfoot{padding-top:clamp(10px, 1.8vh, 20px)}
+@media (max-height:660px){.brand .sch{display:none}}
+@media (max-height:600px){.brand img{display:none}}

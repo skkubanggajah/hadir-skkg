@@ -508,7 +508,7 @@
       aksi = '<div class="actwrap"><button class="act ' + lbl[3] + '" id="act" aria-label="' + (st === 'SELESAI' ? 'Kehadiran hari ini selesai' : 'Daftar ' + st.toLowerCase()) + '"><svg class="prog" viewBox="0 0 212 212" aria-hidden="true"><circle class="trk" cx="106" cy="106" r="101"/><circle class="arc" cx="106" cy="106" r="101" pathLength="100" stroke-dasharray="' + (kemajuan() * 100).toFixed(1) + ' 100"/></svg><span class="core">' + (st === 'SELESAI' ? ic('check') : cap()) + '<b>' + lbl[1] + '</b><span>' + lbl[2] + '</span></span></button>' +
         '<div class="when" id="hint">' + teksMasa() + '</div>' + (kaedah && st !== 'SELESAI' ? '<div class="acthint">Imbas kod QR sekolah, kemudian lokasi disahkan.</div>' : '') +
         '<div class="chips">' + (st === 'SELESAI' ? '' : '<span class="chip wait" id="gpsChip">' + ic('loader') + 'Menyemak lokasi…</span>') +
-        '<span class="chip">' + ic(kaedah ? 'qr' : 'shield') + (kaedah ? 'QR + GPS' : 'Disahkan GPS') + '</span></div></div>';
+        '</div></div>';   // v1.9.2: label tetap "Disahkan GPS" / "QR + GPS" dibuang (mengelirukan; status lokasi pada cip gpsChip)
     }
 
     $('#pg').innerHTML = kepala(
